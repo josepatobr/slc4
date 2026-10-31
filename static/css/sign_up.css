@@ -1,0 +1,42 @@
+#id_button {
+    background-color: white;
+    color: black;
+    font-weight: 800;
+    font-size: 1rem;
+    padding: 0.5rem 1rem;
+    border: rgb(26, 234, 22) 2px solid;
+    border-radius: 0.375rem;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#id_button:hover {
+    background-color: #95f590; 
+    transition: background-color 1s ease;
+}
+
+
+#id_button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.spinner {
+    display: inline-block;
+    width: 26px;
+    height: 26px;
+    border: 2px solid rgb(26, 234, 22);
+    border-radius: 50%;
+    border-top-color: rgb(0, 0, 0);
+    animation: spin 0.7s linear infinite;
+    margin-right: 8px;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}

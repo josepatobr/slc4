@@ -1,0 +1,35 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sign Up</title>
+    <link href="{% static 'css/sign_up.css' %}" rel="stylesheet">
+</head>
+<body id="id_body" style="background-color: #05070e; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh;">
+    <h1 style="color: white; font-size: 4rem;">SLC4</h1>
+        <p style="color: white; font-size: 2rem;">Seja bem-vindo ao nosso site! clica no botao para você ser redirecionado para a pagina principal</p>
+    
+        <button type="button" id="id_button">
+           Ir para a página principal
+        </button>
+</body>
+
+<script>
+    let timer;
+
+    document.getElementById("id_button").addEventListener("click", function() {
+        const button = this;
+        button.disabled = true;
+
+        button.innerHTML = '<span class="spinner"></span> Aguarde...';
+
+        clearTimeout(timer);
+        
+        timer = setTimeout(function() {
+            window.location.href = "/slc4/home/";
+        }, 3000);
+    });
+
+</script>
+</html>

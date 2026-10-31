@@ -1,0 +1,30 @@
+{% load static %}
+
+<navbar class="navbar">
+    
+    {% if contato.image_perfil %}
+        <img src="{{ contato.image_perfil.url }}" alt="Foto de perfil" class="logo">
+    {% else %}
+        <img src="{% static 'signup/img/default.jpg' %}" alt="Foto padrão" class="logo">
+    {% endif %}
+    
+    
+    <h1>{{ contato_selecionado.first_name }} {{ contato_selecionado.last_name }}</h1>
+
+    {% if not contato_selecionado.first_name and not contato_selecionado.last_name %}
+        <h1>{{ contato_selecionado.email }}</h1>
+    {% endif %}
+
+</navbar>
+
+<div>
+    {% for mensagem in mensagens %}
+        {% if mensagem.message %}
+            <p class="mensagem"> {{ mensagem.message }} </p>
+            {% else %}
+                <p class="aviso_mensagem"> Nenhuma mensagem enviada </p>
+        {% endif %}
+    {% endfor %}
+</div>
+
+

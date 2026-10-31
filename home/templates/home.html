@@ -1,0 +1,63 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link href="{% static 'css/home.css' %}" rel="stylesheet">
+        <link href="{% static 'css/chat_parcial.css' %}" rel="stylesheet">
+
+
+        <title>SLC4</title>
+    </head>
+
+    <body id="body_id" style="background-color: #05070e; color: white; height: 100vh; display: flex; flex-direction: row;">
+        <aside class="aside">
+            <h1 style="color: white; align-self: center;">SLC4</h1>
+            <p> barra de pesquisa </p>
+            {% for contato in contatos %}
+                <div class="contatos" onclick="carregarMensagens('{{ contato.id }}')">
+                    <p>{{ contato.first_name }} {{ contato.last_name }}</p>
+                    
+                    {% if not contato.first_name and not contato.last_name %}
+                        <p>{{contato.email}}</p>
+                    {% endif %}
+                </div>
+            {% empty %}
+                <p>Você não tem nenhum contato.</p>
+            {% endfor %}
+            
+            <a style="color: white; text-decoration: underline;" href="{% url 'sign_up' %}">Sair</a>
+
+        </aside>
+
+        <div class="content" style="flex: 1; padding: 20px; display: flex; flex-direction: column;">
+            
+            <div id="painel-chat" style="width: 100%; height: 100%; display: flex; flex-direction: column;">
+                <div style="margin: auto; text-align: center;">
+                    <h2 style="color: white; font-size: 44px;">SLC4</h2>
+                    <p style="color: #8696a0;">Selecione um contato para começar a conversar</p>
+                    <button id="cadastrar_contato" style="padding: 10px 20px; font-size: 16px; margin-top: 15px;">adicionar contato</button>
+                </div>
+            </div>
+
+        </div>
+    
+    </body>
+
+    <script>
+        const cadastrarContatoButton = document.getElementById('cadastrar_contato');
+            cadastrarContatoButton.addEventListener('click', () => {
+                window.location.href = '/slc4/cadastrar_contato/';
+            });
+
+
+        function carregarMensagens(contatoId) {
+            fetch(`/slc4/carregar-mensagens/${contatoId}/`)
+                .then(response => response.text())
+                .then(htmlDasMensagens => {
+                    document.getElementById('painel-chat').innerHTML = htmlDasMensagens;
+                });
+        }
+    </script>
+</html>

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh;">
+        <h1>Cadastro de Contato</h1>
+        <form method="POST" action="{% url 'cadastrar_contato' %}">
+            {% csrf_token %}
+            <label for="first_name">Nome:</label>
+            <input type="text" id="first_name" name="first_name" ><br><br>
+
+            <label for="last_name">Sobrenome:</label>
+            <input type="text" id="last_name" name="last_name" ><br><br>
+
+            <label for="email">Email:</label>
+            <input type="email" id="email" name="email" required><br><br>
+
+            <button type="submit">Cadastrar</button>
+        </form>
+</body>
+
+
+</html>
