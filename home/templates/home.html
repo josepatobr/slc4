@@ -1,5 +1,5 @@
 {% load static %}
-<!DOCTYPE html>
+<!DOCTYPE json>
 <html lang="en">
     <head>
         <meta charset="UTF-8">
@@ -14,7 +14,11 @@
     <body id="body_id" style="background-color: #05070e; color: white; height: 100vh; display: flex; flex-direction: row;">
         <aside class="aside">
             <h1 style="color: white; align-self: center;">SLC4</h1>
-            <p> barra de pesquisa </p>
+        
+            
+            <form method="post">
+                <input placeholder="Procurar contato" name="pesquisa" class="pesquisa">
+            </form>
             {% for contato in contatos %}
                 <div class="contatos" onclick="carregarMensagens('{{ contato.id }}')">
                     <p>{{ contato.first_name }} {{ contato.last_name }}</p>
@@ -43,21 +47,94 @@
 
         </div>
     
+
+        <script>
+            let contatoAtualId = null;
+
+            const cadastrarContatoButton = document.getElementById('cadastrar_contato');
+            if (cadastrarContatoButton) {
+                cadastrarContatoButton.addEventListener('click', () => {
+                    window.location.href = '/slc4/cadastrar_contato/';
+                });
+            }
+
+            function carregarMensagens(contatoId) {
+                contatoAtualId = contatoId;
+    
+                fetch(`/slc4/carregar_mensagens/${contatoId}/`)
+                    .then(response => response.text())
+                    .then(htmlDasMensagens => {
+                        document.getElementById('painel-chat').innerHTML = htmlDasMensagens;
+                    });
+            }
+
+            function GetCookie(name) {
+                let cookieValue = null;
+                if (document.cookie && document.cookie !== "") {
+                    const cookies = document.cookie.split(";");
+                    for (let i = 0; i < cookies.length; i++) {
+                        const cookie = cookies[i].trim();
+                        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                            break;
+                        }
+                    }
+                }
+                return cookieValue;
+            }    
+
+            document.addEventListener("click", function(event){
+                const botaoEnviar = event.target.closest("#btn_enviar"); 
+                
+                if (botaoEnviar) {
+                    event.preventDefault();
+                    
+                    const getInput = document.getElementById("msg_user");
+                    if (!getInput) return;
+
+                    const textoMensagem = getInput.value.trim();
+                    if (!textoMensagem) return;
+
+                    if (!contatoAtualId) {
+                        alert("Erro: Nenhum contato selecionado!");
+                        return;
+                    }
+
+                    const mensagem_enviada = {
+                        mensagem: textoMensagem
+                    };
+
+                    const urlAcao = `/slc4/enviar_mensagem/${contatoAtualId}/`;
+                    
+                    fetch(urlAcao, {
+                        method: "POST",
+                        headers: { 
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': GetCookie('csrftoken'),
+                        },
+                        body: JSON.stringify(mensagem_enviada),
+                    })
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error("Erro HTTP: " + response.status);
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        if (data.sucesso) {
+                            getInput.value = ""; 
+                        } else {
+                            console.error("Erro no Django:", data.erro);
+                            alert("Erro ao mandar a mensagem: " + data.erro);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Erro na requisição Fetch:', error);
+                    });
+                }
+            });
+        </script>
     </body>
 
-    <script>
-        const cadastrarContatoButton = document.getElementById('cadastrar_contato');
-            cadastrarContatoButton.addEventListener('click', () => {
-                window.location.href = '/slc4/cadastrar_contato/';
-            });
-
-
-        function carregarMensagens(contatoId) {
-            fetch(`/slc4/carregar-mensagens/${contatoId}/`)
-                .then(response => response.text())
-                .then(htmlDasMensagens => {
-                    document.getElementById('painel-chat').innerHTML = htmlDasMensagens;
-                });
-        }
-    </script>
+    
 </html>

@@ -1,6 +1,9 @@
 from django.shortcuts import render, redirect
-from SignUp.models import SignUp, Contatos, Mensagens
+from SignUp.models import Contatos, Mensagens
 from django.shortcuts import get_object_or_404
+from datetime import datetime
+import json
+from django.http import JsonResponse
 
 
 def home(request):
@@ -22,25 +25,36 @@ def carregar_mensagens_ajax(request, contato_id):
     }
     return render(request, 'partials/chat_parcial.html', context)
 
-def enviar_mensagem(request, contato_id):
-    contato_selecionado = get_object_or_404(Contatos, id=contato_id)
-    
+
+def enviar_mensagem(request, contato_selecionado_id):
+    contato_selecionado = get_object_or_404(Contatos, id=contato_selecionado_id)
+
     if request.method == 'POST':
-        conteudo_mensagem = request.POST.get('conteudo')
-        if conteudo_mensagem:
-            try:
+        
+        try:
+            body_data = json.loads(request.body)
+            print("--- JSON PAREADO COM SUCESSO:", body_data)
+            
+
+            conteudo_mensagem = body_data.get('mensagem')
+            if conteudo_mensagem:
                 mensagem = Mensagens(
                     contatos=contato_selecionado,
-                    message=conteudo_mensagem
-                    
-                    
-                    )
+                    message=conteudo_mensagem,
+                    data_envio = datetime.now()                    
+                )
                 mensagem.save()
-            except Exception as e:
-                print(f"Erro ao enviar a mensagem: {e}")
-                return redirect('carregar_mensagens_ajax', contato_id=contato_id)
+                print(f"a mensagem foi enviada com sucesso:{mensagem}")
+                return JsonResponse({'sucesso': True})
+            else:
+                return JsonResponse({'sucesso': False, 'erro': 'Mensagem vazia'})
 
-    return redirect('carregar_mensagens_ajax', contato_id=contato_id)
+        except Exception as e:
+            print(f"Erro ao enviar a mensagem: {e}")
+            return JsonResponse({'sucesso': False, 'erro': str(e)})
+
+    return JsonResponse({'sucesso': False, 'erro': 'Método inválido'})
+
 
 def cadastrar_contato(request):
     if request.method == 'POST':
@@ -49,10 +63,13 @@ def cadastrar_contato(request):
             last_name = request.POST.get('last_name')
             email = request.POST.get('email')
             
-            if not email.exists():
+            '''if not email.exists():
                 return render(request, 'cadastrar_contato.html', {'error': 'usuario não encontrado'})
-            
-            contato = Contatos(first_name=first_name, last_name=last_name, email=email)
+            '''
+            contato = Contatos(
+                first_name=str(first_name),
+                last_name=str(last_name), 
+                email=email)
             contato.save()
             return redirect('home') 
         except Exception as e:

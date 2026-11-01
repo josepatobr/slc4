@@ -1,30 +1,44 @@
 {% load static %}
 
-<navbar class="navbar">
-    
-    {% if contato.image_perfil %}
-        <img src="{{ contato.image_perfil.url }}" alt="Foto de perfil" class="logo">
-    {% else %}
-        <img src="{% static 'signup/img/default.jpg' %}" alt="Foto padrão" class="logo">
-    {% endif %}
-    
-    
-    <h1>{{ contato_selecionado.first_name }} {{ contato_selecionado.last_name }}</h1>
-
-    {% if not contato_selecionado.first_name and not contato_selecionado.last_name %}
-        <h1>{{ contato_selecionado.email }}</h1>
-    {% endif %}
-
-</navbar>
-
-<div>
-    {% for mensagem in mensagens %}
-        {% if mensagem.message %}
-            <p class="mensagem"> {{ mensagem.message }} </p>
-            {% else %}
-                <p class="aviso_mensagem"> Nenhuma mensagem enviada </p>
+<div id="painel-chat" data-contato-id="{{ contato_selecionado.id }}">
+    <navbar class="navbar">
+        
+        {% if contato.image_perfil %}
+            <img src="{{ contato.image_perfil.url }}" alt="Foto de perfil" class="logo">
+        {% else %}
+            <img src="{% static 'signup/img/default.jpg' %}" alt="Foto padrão" class="logo">
         {% endif %}
-    {% endfor %}
+        
+        
+        <h1>{{ contato_selecionado.first_name }} {{ contato_selecionado.last_name }}</h1>
+
+        {% if not contato_selecionado.first_name and not contato_selecionado.last_name %}
+            <h1>{{ contato_selecionado.email }}</h1>
+        {% endif %}
+
+    </navbar>
+
+    <div class="chat">
+        {% for mensagem in mensagens %}
+            {% if mensagem.message %}
+                {% if mensagem.contato_selecionado_id %}
+                    <p class="mensagem_contato_selecionado"> {{ mensagem.message }} </p>
+                {% else %}
+                    <p class="sua_mensagem"> {{ mensagem.message }}</p>
+                {% endif %} 
+            {% endif %}      
+        {% endfor %}
+    </div>
+    
+    <form method="post" id="form_mensage" data-contato-id="{{ contato_selecionado.id }}">{% csrf_token %}
+        <div class="div_input">
+            <div class="input-wrapper">
+                <input type="text" class="input" placeholder="Digite sua mensagem...">
+                <button class="btn_enviar">↵</button>
+            </div>
+        </div>
+    </form>
+
 </div>
 
 

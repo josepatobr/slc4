@@ -32,3 +32,14 @@
 }
 
 
+.pesquisa{
+    width: 90%;
+    height: 30px;
+    background-color: transparent;
+    color: white;
+    font-size: 20px;
+    border:none;
+    border-bottom: 1px solid white;
+    outline: none;
+    text-align: center;
+}
