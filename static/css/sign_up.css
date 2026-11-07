@@ -11,6 +11,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    width: 100px;
 }
 
 #id_button:hover {
@@ -39,4 +40,42 @@
     to {
         transform: rotate(360deg);
     }
+}
+.form_css {
+    border: 1px solid white;
+    border-radius: 1rem;
+    width: 50%;
+    padding: 40px;
+    display: flex;
+    flex-direction: column; 
+    align-items: center;    
+    justify-content: center;
+}
+
+.form_css form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    gap: 20px;
+}
+
+.inputs_css {
+    background-color: transparent;
+    color: white;
+    font-size: 20px;
+    width: 80%; 
+    max-width: 500px; 
+    outline: none;
+    border: none;
+    border-bottom: 1px solid white;
+    padding-top: 15px;
+    padding-bottom: 5px;
+    text-align: center;
+}
+
+input:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0px 1000px transparent inset !important;
+    -webkit-text-fill-color: #ffffff !important;
+    transition: background-color 5000s ease-in-out 0s;
 }

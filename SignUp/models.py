@@ -1,10 +1,10 @@
 from django.db import models
 
 class SignUp(models.Model):
-    first_name = models.CharField(max_length=30)
-    last_name = models.CharField(max_length=30)
-    email = models.EmailField(unique=True)
-    password = models.CharField(max_length=128)
+    first_name = models.CharField(max_length=30, blank=True, null=True)
+    last_name = models.CharField(max_length=30, blank=True, null=True)
+    email = models.EmailField(unique=True, blank=False, null=False)
+    password = models.CharField(max_length=128, blank=False, null=False)
     image_perfil = models.ImageField(upload_to='signup/img', default='signup/img/default.png', blank=True, null=True)
 
     class Meta:
@@ -12,7 +12,7 @@ class SignUp(models.Model):
         verbose_name_plural = "usuarios"
 
     def __str__(self):
-        return f"{self.first_name} {self.last_name} - {self.email}"
+        return f"{self.email}"
 
 
 class Contatos(models.Model):

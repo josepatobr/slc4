@@ -4,10 +4,12 @@ from django.shortcuts import get_object_or_404
 from datetime import datetime
 import json
 from django.http import JsonResponse
+from django.contrib.auth.decorators import login_required
 
 
+@login_required(login_url="/slc4/sign_up/")
 def home(request):
-    contatos = Contatos.objects.all()
+    contatos = Contatos.objects.all()    
     context = {
         'contatos': contatos,
     }
@@ -27,16 +29,20 @@ def carregar_mensagens_ajax(request, contato_id):
 
 
 def enviar_mensagem(request, contato_selecionado_id):
+    print("def enviar mensagem foi acionado ")
     contato_selecionado = get_object_or_404(Contatos, id=contato_selecionado_id)
+    usuario = request.user
 
     if request.method == 'POST':
-        
+        print("chegou o post")
         try:
             body_data = json.loads(request.body)
             print("--- JSON PAREADO COM SUCESSO:", body_data)
             
 
             conteudo_mensagem = body_data.get('mensagem')
+            print(f"recebi a mensagem {conteudo_mensagem}")
+
             if conteudo_mensagem:
                 mensagem = Mensagens(
                     contatos=contato_selecionado,

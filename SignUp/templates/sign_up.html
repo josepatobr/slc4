@@ -2,34 +2,101 @@
 
 <!DOCTYPE html>
 <html>
-<head>
-    <title>Sign Up</title>
-    <link href="{% static 'css/sign_up.css' %}" rel="stylesheet">
-</head>
-<body id="id_body" style="background-color: #05070e; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh;">
-    <h1 style="color: white; font-size: 4rem;">SLC4</h1>
-        <p style="color: white; font-size: 2rem;">Seja bem-vindo ao nosso site! clica no botao para você ser redirecionado para a pagina principal</p>
+    <head>
+        <title>Sign Up</title>
+        <link href="{% static 'css/sign_up.css' %}" rel="stylesheet">
+    </head>
+    <body id="id_body" style="background-color: #05070e; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh;">
+        <h1 style="color: white; font-size: 4rem;">SLC4</h1>
+        <p style="color: white; font-size: 2rem;">Seja bem-vindo ao nosso site! faça o cadastro para você ser redirecionado para a pagina principal</p>
     
-        <button type="button" id="id_button">
-           Ir para a página principal
-        </button>
-</body>
+        <div class="form_css">
+            <form  id="get_form" method="post"> {% csrf_token %}
+                <input type="text" id="first_name" name="first_name" class="inputs_css" placeholder="Primeiro nome">
+                <input type="text" id="last_name" name="last_name" class="inputs_css" placeholder="Sobrenome">
+                <input type="email" id="email" name="email" class="inputs_css" placeholder="Email" required>
+                <input type="password" id="password" name="password" class="inputs_css" placeholder="Senha" required>
+                    <br>
+                <button type="submit" id="id_button">
+                    cadastrar
+                </button>
+            </form>
+        </div>
 
-<script>
-    let timer;
 
-    document.getElementById("id_button").addEventListener("click", function() {
-        const button = this;
-        button.disabled = true;
+        <script>
+            let timer;
 
-        button.innerHTML = '<span class="spinner"></span> Aguarde...';
+                function GetCookie(name){
+                    let cookieValue = null;
+                    if(document.cookie && document.cookie !== ""){
+                        const cookies = document.cookie.split(";");
+                        for (let i = 0; i < cookies.length; i++){
+                            const cookie = cookies[i].trim();
+                            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                            break;
+                    }}
+                }
+                return cookieValue;
+                }
 
-        clearTimeout(timer);
-        
-        timer = setTimeout(function() {
-            window.location.href = "/slc4/home/";
-        }, 3000);
-    });
+                document.addEventListener("DOMContentLoaded", function(event){
+                    const GetForm = document.getElementById("get_form");
+                    const GetFirstName = GetForm.querySelector("#first_name");
+                    const GetLastName = GetForm.querySelector("#last_name");
+                    const GetEmail = GetForm.querySelector("#email");
+                    const GetPassword = GetForm.querySelector("#password");
+                    const GetButton = GetForm.querySelector("#id_button");
 
-</script>
+                GetForm.addEventListener("submit", function(event){
+                    event.preventDefault();
+            
+                    const everything_filled = GetEmail.value !== "" && GetPassword.value !== "";
+                        if (!everything_filled){
+                            alert("email e senha precisa ser preenchido");
+                            return;
+                        }
+
+                        if (GetPassword.value.length <6){
+                            alert("a senha precisa de pelo menos 6 caracterios");
+                            return;
+                        }
+                        
+                        const registered_User = {
+                            first_name: first_name.value.trim(),
+                            last_name: last_name.value.trim(),
+                            email: email.value.trim(),
+                            password: password.value,
+                        };
+                    
+                            fetch("/slc4/sign_up/", {
+                                method:"POST",
+                                headers:{ 
+                                    'Content-Type': 'application/json',
+                                    'X-CSRFToken': GetCookie('csrftoken'),
+                                },
+                                body: JSON.stringify(registered_User),
+                            })
+                            .then(response=> response.json())
+                            .then(data => {
+                                if (data.sucesso) {
+                                    alert("Usuário cadastrado com sucesso! por favor aguarde...");
+                                    timer = setTimeout(function() {
+                                        window.location.href = "/slc4/home/";
+                                    }, 2000);
+                                    button.disabled = true;
+
+                            } else {
+                                alert("Erro ao cadastrar: " + (data.erro || "Tente novamente."));
+                            }
+                        })
+                        .catch(error => {
+                            console.error('Erro:', error);
+                        });
+                        })
+
+                    });
+        </script>
+    </body>
 </html>

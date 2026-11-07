@@ -1,6 +1,37 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect, get_object_or_404
+import json 
+from .models import SignUp
+from django.http import JsonResponse
+from django.contrib.auth.hashers import make_password
 
-def sign_up(request):
-    return render(request, 'sign_up.html')
+def sign_up(request): 
+    if request.user.is_authenticated:
+        return redirect("home")
+    
+    if request.method == 'GET':
+        return render(request, "sign_up.html")
 
-#fazer o cadastro
+    if request.method == "POST":
+        try:
+            data = json.loads(request.body)
+            first_name = data.get("first_name")
+            last_name = data.get("last_name")
+            email = data.get("email")
+            password = data.get("password")
+            print ("recebi todos os dados")
+
+            if SignUp.objects.filter(email=email).exists():
+                return JsonResponse({'sucesso':False, 'erro':'este email ja esta sendo usado em outra conta'})
+
+            password_crip = make_password(password)
+
+            SignUp.objects.create(
+                first_name=first_name,
+                last_name=last_name,
+                email=email,
+                password=password_crip
+            )
+            return JsonResponse({"sucesso": True})
+
+        except Exception as e:
+            return JsonResponse({'sucesso': False, 'erro': str(e)})

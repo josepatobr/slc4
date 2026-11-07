@@ -1,4 +1,5 @@
 {% load static %}
+
 <!DOCTYPE json>
 <html lang="en">
     <head>
@@ -11,7 +12,8 @@
         <title>SLC4</title>
     </head>
 
-    <body id="body_id" style="background-color: #05070e; color: white; height: 100vh; display: flex; flex-direction: row;">
+    <body data-user-id="{{ request.user.id }}" id="body_id" style="background-color: #05070e; color: white; overflow: hidden; height: 100vh; display: flex; flex-direction: row;">
+        
         <aside class="aside">
             <h1 style="color: white; align-self: center;">SLC4</h1>
         
@@ -36,20 +38,25 @@
         </aside>
 
         <div class="content" style="flex: 1; padding: 20px; display: flex; flex-direction: column;">
-            
-            <div id="painel-chat" style="width: 100%; height: 100%; display: flex; flex-direction: column;">
-                <div style="margin: auto; text-align: center;">
-                    <h2 style="color: white; font-size: 44px;">SLC4</h2>
-                    <p style="color: #8696a0;">Selecione um contato para começar a conversar</p>
-                    <button id="cadastrar_contato" style="padding: 10px 20px; font-size: 16px; margin-top: 15px;">adicionar contato</button>
+            {% if contato_selecionado %}
+                {% include 'partials/chat_parcial.html' %}
+            {% else %}
+                <div id="painel-chat" style="width: 100%; height: 100%; display: flex; flex-direction: column;">
+                    <div style="margin: auto; text-align: center;">
+                        <h2 style="color: white; font-size: 44px;">SLC4</h2>
+                        <p style="color: #8696a0;">Selecione um contato para começar a conversar</p>
+                        <button id="cadastrar_contato" style="padding: 10px 20px; font-size: 16px; margin-top: 15px;">adicionar contato</button>
+                    </div>
                 </div>
-            </div>
+            {% endif %}
 
         </div>
     
 
         <script>
-            let contatoAtualId = null;
+            const userId = document.body.dataset.userId;
+            var myWebSocket = null;
+           
 
             const cadastrarContatoButton = document.getElementById('cadastrar_contato');
             if (cadastrarContatoButton) {
@@ -58,81 +65,113 @@
                 });
             }
 
+            
+
+            // ---------------- sistema de mensagem ----------------
+            function selecionarContato(contatoId) {
+                contatoIdAtual = contatoId; 
+                carregarMensagens(contatoId);
+            }
+
             function carregarMensagens(contatoId) {
                 contatoAtualId = contatoId;
-    
+
+                
+
+
                 fetch(`/slc4/carregar_mensagens/${contatoId}/`)
                     .then(response => response.text())
                     .then(htmlDasMensagens => {
                         document.getElementById('painel-chat').innerHTML = htmlDasMensagens;
-                    });
+                        
+                        const PainelChat = document.getElementById("painel-chat");
+                        const GetMsgUser = document.getElementById("msg_user");
+                        const GetButton = document.getElementById("btn_enviar");
+                        const ChatBox = document.getElementById("chat"); 
+
+                            if (!GetMsgUser || !GetButton || !ChatBox) return;
+
+                            if (myWebSocket !== null) {
+                                myWebSocket.close();
+                            }
+
+                            myWebSocket = new WebSocket("ws://localhost:4600");
+
+                            myWebSocket.addEventListener("message", (serverMsg) => {
+                                ChatBox.innerHTML += '<div class="mensagem_contato_selecionado">' + serverMsg.data + '</div>';
+                                ChatBox.scrollTop = ChatBox.scrollHeight; 
+                            });
+            
+                        
+                        
+                        const sendMessage = () => {
+
+                            const texto = GetMsgUser.value.trim();
+                            if (!texto) return;
+
+                            myWebSocket.send(texto);
+
+                            function GetCookie(name) {
+                                let cookieValue = null;
+                                if (document.cookie && document.cookie !== "") {
+                                    const cookies = document.cookie.split(";");
+                                    for (let i = 0; i < cookies.length; i++) {
+                                        const cookie = cookies[i].trim();
+                                        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                                            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                                            break;
+                                        }
+                                    }
+                                }
+                                return cookieValue;
+                            }    
+
+                            fetch(`/slc4/enviar_mensagem/${contatoIdAtual}/`, {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'X-CSRFToken': GetCookie('csrftoken') 
+                                },
+                                body: JSON.stringify({ mensagem: texto })
+                            })
+                            .then(response => response.json())
+                            .then(data => {
+                                if (data.sucesso) {
+                                    console.log("Mensagem salva no banco com sucesso!");
+                                } else {
+                                    console.error("Erro ao salvar no banco:", data.erro);
+                                }
+                            })
+                            .catch(error => console.error("Erro na requisição:", error));
+
+                            ChatBox.innerHTML += '<div class="sua_mensagem">' + texto + '</div>'; 
+                            ChatBox.scrollTop = ChatBox.scrollHeight; 
+                            GetMsgUser.value = "";
+                        };
+                            
+                        
+                        
+
+
+                        GetButton.onclick = (e) => {
+                            e.preventDefault();
+                            sendMessage();
+                        };
+
+                        GetMsgUser.onkeyup = (event) => {
+                            if (event.key === "Enter") {
+                                event.preventDefault();
+                                sendMessage();
+                            }
+                        };
+                    })
+                .catch(error => console.error("Erro ao carregar mensagens:", error));
             }
+            
+            document.addEventListener("DOMContentLoaded", inicializarChat);
+            
 
-            function GetCookie(name) {
-                let cookieValue = null;
-                if (document.cookie && document.cookie !== "") {
-                    const cookies = document.cookie.split(";");
-                    for (let i = 0; i < cookies.length; i++) {
-                        const cookie = cookies[i].trim();
-                        if (cookie.substring(0, name.length + 1) === (name + '=')) {
-                            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-                            break;
-                        }
-                    }
-                }
-                return cookieValue;
-            }    
-
-            document.addEventListener("click", function(event){
-                const botaoEnviar = event.target.closest("#btn_enviar"); 
                 
-                if (botaoEnviar) {
-                    event.preventDefault();
-                    
-                    const getInput = document.getElementById("msg_user");
-                    if (!getInput) return;
-
-                    const textoMensagem = getInput.value.trim();
-                    if (!textoMensagem) return;
-
-                    if (!contatoAtualId) {
-                        alert("Erro: Nenhum contato selecionado!");
-                        return;
-                    }
-
-                    const mensagem_enviada = {
-                        mensagem: textoMensagem
-                    };
-
-                    const urlAcao = `/slc4/enviar_mensagem/${contatoAtualId}/`;
-                    
-                    fetch(urlAcao, {
-                        method: "POST",
-                        headers: { 
-                            'Content-Type': 'application/json',
-                            'X-CSRFToken': GetCookie('csrftoken'),
-                        },
-                        body: JSON.stringify(mensagem_enviada),
-                    })
-                    .then(response => {
-                        if (!response.ok) {
-                            throw new Error("Erro HTTP: " + response.status);
-                        }
-                        return response.json();
-                    })
-                    .then(data => {
-                        if (data.sucesso) {
-                            getInput.value = ""; 
-                        } else {
-                            console.error("Erro no Django:", data.erro);
-                            alert("Erro ao mandar a mensagem: " + data.erro);
-                        }
-                    })
-                    .catch(error => {
-                        console.error('Erro na requisição Fetch:', error);
-                    });
-                }
-            });
         </script>
     </body>
 

@@ -18,7 +18,7 @@
 
     </navbar>
 
-    <div class="chat">
+    <div class="chat" id="chat">
         {% for mensagem in mensagens %}
             {% if mensagem.message %}
                 {% if mensagem.contato_selecionado_id %}
@@ -30,11 +30,12 @@
         {% endfor %}
     </div>
     
+    
     <form method="post" id="form_mensage" data-contato-id="{{ contato_selecionado.id }}">{% csrf_token %}
         <div class="div_input">
             <div class="input-wrapper">
-                <input type="text" class="input" placeholder="Digite sua mensagem...">
-                <button class="btn_enviar">↵</button>
+                <input type="text" class="input" id="msg_user" placeholder="Digite sua mensagem...">
+                <button id="btn_enviar" class="btn_enviar">↵</button>
             </div>
         </div>
     </form>
