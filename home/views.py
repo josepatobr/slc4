@@ -1,5 +1,5 @@
 from django.shortcuts import render, redirect
-from SignUp.models import Contatos, Mensagens
+from SignUp.models import Contatos, Mensagens, Status_Notification
 from django.shortcuts import get_object_or_404
 from datetime import datetime
 import json
@@ -83,3 +83,30 @@ def cadastrar_contato(request):
     
 
     return render(request, 'cadastrar_contato.html')
+
+
+def clear_msg(request, contato_selecionado_id):
+    return None
+
+
+
+def notification(request, contato_selecionado_id):
+    contato_selecionado = get_object_or_404(Contatos, id=contato_selecionado_id)
+   
+    if request.method == "POST":
+        novo_status = request.POST.get('notificacao')
+        print("VALOR RECEBIDO NO POST:", novo_status)
+
+        if novo_status == Status_Notification.ATIVADA:
+            contato_selecionado.notification = Status_Notification.ATIVADA
+        elif novo_status == Status_Notification.DESATIVADA:
+            contato_selecionado.notification = Status_Notification.DESATIVADA
+        
+        contato_selecionado.save()
+        return redirect(carregar_mensagens_ajax)
+
+    context = {
+        'contato_selecionado': contato_selecionado,
+    }
+    
+    return render(request, 'partials/notification.html', context)

@@ -7,6 +7,8 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <link href="{% static 'css/home.css' %}" rel="stylesheet">
         <link href="{% static 'css/chat_parcial.css' %}" rel="stylesheet">
+        <link href="{% static 'css/notification.css' %}" rel="stylesheet">
+        <link href="{% static 'css/clear.css' %}" rel="stylesheet">
 
 
         <title>SLC4</title>
@@ -66,18 +68,13 @@
             }
 
             
+       
 
             // ---------------- sistema de mensagem ----------------
             function selecionarContato(contatoId) {
                 contatoIdAtual = contatoId; 
                 carregarMensagens(contatoId);
             }
-
-            function selecionar_opcao(contatoId){
-                contatoIdAtual = contatoId; 
-
-            }
-
 
 
             function carregarMensagens(contatoId) {
@@ -179,6 +176,63 @@
                 .catch(error => console.error("Erro ao carregar mensagens:", error));
             }
             
+
+
+
+
+            
+            function selecionar_opcao(contatoId, elementoSelect){
+                const valorSelecionado = elementoSelect.value; 
+                console.log("ID recebido:", contatoId); 
+                let rota = "";
+
+                if (valorSelecionado === "notification") {
+                    rota = `/slc4/notification/${contatoId}/`;
+                } else if (valorSelecionado === "clear_msg") {
+                    rota = `/slc4/clear_msg/${contatoId}/`;
+                }
+
+                if (rota) {
+                    fetch(rota)
+                        .then(response => response.text())
+                        .then(html => {
+                            document.getElementById('container-modal').innerHTML = html;
+                        });
+                }
+
+
+            }
+
+            document.addEventListener('submit', function(event){
+                contatoIdAtual = contatoId;
+
+                if (event.target && event.target.id === 'form-notification') {
+                    event.preventDefault();
+                }
+                const form = event.target;
+                const formData = new FormData(form);
+                
+                const url_atual = window.location.pathname;
+
+                fetch(window.location.href, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(response => {
+                    if (response.ok) {
+                        console.log("Salvo com sucesso!");
+                        document.getElementById('container-modal-' + contatoId).innerHTML = ""; 
+                    } else {
+                        console.log("Erro ao salvar.");
+                    }
+                });
+            });
+            
+
+
             document.addEventListener("DOMContentLoaded", inicializarChat);
             
 

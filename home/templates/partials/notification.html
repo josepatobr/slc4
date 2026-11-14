@@ -1,0 +1,20 @@
+{% load static %}
+
+    <div class="div_notification">      
+        <form method="POST" id="form-notification">
+            {% csrf_token %}
+            
+            <label>
+                <input type="radio" name="notificacao" value="ativada" {% if contato_selecionado.notification == "ativada" %}checked{% endif %}>
+                ativar notificação
+            </label>        
+            
+            <label>
+                <input type="radio" name="notificacao" value="desativada" {% if contato_selecionado.notification == "desativada" %}checked{% endif %}>
+                desativar notificação
+            </label>
+            
+            <button type="submit">Confirmar</button>
+        </form>
+    </div>
+

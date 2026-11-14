@@ -16,11 +16,14 @@
             <h1>{{ contato_selecionado.email }}</h1>
         {% endif %}
 
-        <select class="select" id="select_id" onchange="selecionar_opcao('{{ contato.id }}')">
-            <option value="" disabled selected></option>
-            <option id="clear_msg">Limpar mensagem</option>
-            <option id="notification">Notificação</option>
-        </select>
+            
+            <select class="select" id="select_id" onchange="selecionar_opcao('{{ contato_selecionado.id }}', this)">
+                <option value="" disabled selected></option>
+                <option value="clear_msg">Limpar mensagem</option>
+                <option value="notification">Notificação</option>
+            </select>
+
+            <div id="container-modal" class="container-modal"></div>
 
     </navbar>
 

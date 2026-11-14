@@ -15,10 +15,17 @@ class SignUp(models.Model):
         return f"{self.email}"
 
 
+
+class Status_Notification(models.TextChoices):
+    ATIVADA = "ativada", "Ativada" 
+    DESATIVADA = "desativada", "Desativada" 
+
+
 class Contatos(models.Model):
     first_name = models.CharField(max_length=30, default='email')
     last_name = models.CharField(max_length=30, default='none')
     email = models.EmailField()
+    notification = models.CharField(max_length=20, choices=Status_Notification, default=Status_Notification.ATIVADA)
     
 
     class Meta:
