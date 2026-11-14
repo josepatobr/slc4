@@ -56,7 +56,7 @@
         <script>
             const userId = document.body.dataset.userId;
             var myWebSocket = null;
-           
+            let contatoAtualId = null;
 
             const cadastrarContatoButton = document.getElementById('cadastrar_contato');
             if (cadastrarContatoButton) {
@@ -73,10 +73,15 @@
                 carregarMensagens(contatoId);
             }
 
+            function selecionar_opcao(contatoId){
+                contatoIdAtual = contatoId; 
+
+            }
+
+
+
             function carregarMensagens(contatoId) {
                 contatoAtualId = contatoId;
-
-                
 
 
                 fetch(`/slc4/carregar_mensagens/${contatoId}/`)
@@ -105,6 +110,7 @@
                         
                         
                         const sendMessage = () => {
+                            contatoIdAtual = contatoId;
 
                             const texto = GetMsgUser.value.trim();
                             if (!texto) return;
@@ -149,8 +155,6 @@
                             GetMsgUser.value = "";
                         };
                             
-                        
-                        
 
 
                         GetButton.onclick = (e) => {
@@ -164,6 +168,13 @@
                                 sendMessage();
                             }
                         };
+
+                        window.addEventListener("keydown", (event) => {
+                            if (event.key === "Escape") {
+                                event.preventDefault();
+                                window.location.href = "/slc4/home/";
+                            }
+                        });
                     })
                 .catch(error => console.error("Erro ao carregar mensagens:", error));
             }

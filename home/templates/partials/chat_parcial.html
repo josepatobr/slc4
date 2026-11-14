@@ -16,6 +16,12 @@
             <h1>{{ contato_selecionado.email }}</h1>
         {% endif %}
 
+        <select class="select" id="select_id" onchange="selecionar_opcao('{{ contato.id }}')">
+            <option value="" disabled selected></option>
+            <option id="clear_msg">Limpar mensagem</option>
+            <option id="notification">Notificação</option>
+        </select>
+
     </navbar>
 
     <div class="chat" id="chat">
