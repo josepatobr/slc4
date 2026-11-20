@@ -127,14 +127,6 @@ def mensagem_recebida(request, contato_selecionado_id):
 
 
 
-def clear_msg_modal(request, contato_selecionado_id):
-    contato_selecionado = get_object_or_404(Contatos, id=contato_selecionado_id)
-    return render(request, "caminho/do/modal_clear_msg.html", {
-        "contato_selecionado": contato_selecionado
-    })
-
-
-
 def clear_msg(request, contato_selecionado_id):
     contato_selecionado = get_object_or_404(Contatos, id=contato_selecionado_id)
 
