@@ -1,10 +1,11 @@
-from django.shortcuts import render, redirect
-from SignUp.models import Contatos, Mensagens, Status_Notification
-from django.shortcuts import get_object_or_404
+from django.shortcuts import render, redirect, get_object_or_404
+from SignUp.models import Contatos, Mensagens, Mensagem_contato_selecionado
 from datetime import datetime
 import json
 from django.http import JsonResponse
 from django.contrib.auth.decorators import login_required
+from django.utils import timezone
+
 
 
 @login_required(login_url="/slc4/sign_up/")
@@ -17,6 +18,32 @@ def home(request):
 
 
 
+@login_required(login_url="/slc4/sign_up/")
+def cadastrar_contato(request):
+    if request.method == 'POST':
+        try:
+            first_name = request.POST.get('first_name')
+            last_name = request.POST.get('last_name')
+            email = request.POST.get('email')
+            
+            '''if not email.exists():
+                return render(request, 'cadastrar_contato.html', {'error': 'usuario não encontrado'})
+            '''
+            contato = Contatos(
+                first_name=str(first_name),
+                last_name=str(last_name), 
+                email=email)
+            contato.save()
+            return redirect('home') 
+        except Exception as e:
+            print(f"Erro ao cadastrar contato: {e}")
+    
+
+    return render(request, 'cadastrar_contato.html')
+
+
+
+@login_required(login_url="/slc4/sign_up/")
 def carregar_mensagens_ajax(request, contato_id):
     contato_selecionado = get_object_or_404(Contatos, id=contato_id)
     mensagens = Mensagens.objects.filter(contatos=contato_selecionado)
@@ -26,6 +53,7 @@ def carregar_mensagens_ajax(request, contato_id):
         'mensagens': mensagens,
     }
     return render(request, 'partials/chat_parcial.html', context)
+
 
 
 def enviar_mensagem(request, contato_selecionado_id):
@@ -62,48 +90,88 @@ def enviar_mensagem(request, contato_selecionado_id):
     return JsonResponse({'sucesso': False, 'erro': 'Método inválido'})
 
 
-def cadastrar_contato(request):
-    if request.method == 'POST':
-        try:
-            first_name = request.POST.get('first_name')
-            last_name = request.POST.get('last_name')
-            email = request.POST.get('email')
-            
-            '''if not email.exists():
-                return render(request, 'cadastrar_contato.html', {'error': 'usuario não encontrado'})
-            '''
-            contato = Contatos(
-                first_name=str(first_name),
-                last_name=str(last_name), 
-                email=email)
-            contato.save()
-            return redirect('home') 
-        except Exception as e:
-            print(f"Erro ao cadastrar contato: {e}")
-    
 
-    return render(request, 'cadastrar_contato.html')
+
+def mensagem_recebida(request, contato_selecionado_id):
+    contato_selecionado = get_object_or_404(Contatos, id=contato_selecionado_id)
+    usuario = request.user
+
+    if request.method != 'POST':
+        return JsonResponse({'sucesso': False, 'erro': 'Método inválido'}, status=405)
+    contato_selecionado = get_object_or_404(Contatos, id=contato_selecionado_id)
+
+    try:
+        body_data = json.loads(request.body)
+        print("--- JSON PAREADO COM SUCESSO:", body_data)
+
+        conteudo_mensagem_recebida = (body_data.get('mensagem_contato_selecionado') or '').strip()
+        print(f"recebi a mensagem {conteudo_mensagem_recebida}")
+
+        if not conteudo_mensagem_recebida:
+            return JsonResponse({'sucesso': False, 'erro': 'Mensagem vazia'}, status=400)
+
+        mensagem = Mensagem_contato_selecionado.objects.create(
+            contatos=contato_selecionado,
+            message=conteudo_mensagem_recebida,
+            data_envio=timezone.now(),
+        )
+        print(f"a mensagem foi salva com sucesso: {mensagem}")
+        return JsonResponse({'sucesso': True, 'id': mensagem.id}, status=201)
+
+    except json.JSONDecodeError:
+        return JsonResponse({'sucesso': False, 'erro': 'JSON inválido'}, status=400)
+    except Exception as e:
+        print(f"Erro ao salvar a mensagem: {e}")
+        return JsonResponse({'sucesso': False, 'erro': str(e)}, status=500)
+
+
+
+
+def clear_msg_modal(request, contato_selecionado_id):
+    contato_selecionado = get_object_or_404(Contatos, id=contato_selecionado_id)
+    return render(request, "caminho/do/modal_clear_msg.html", {
+        "contato_selecionado": contato_selecionado
+    })
+
 
 
 def clear_msg(request, contato_selecionado_id):
-    return None
+    contato_selecionado = get_object_or_404(Contatos, id=contato_selecionado_id)
 
+    if request.method == "GET":
+        return render(request, "partials/clear_msg.html", {
+            "contato_selecionado": contato_selecionado
+        })
+
+    if request.method == "POST":
+        Mensagens.objects.filter(contatos=contato_selecionado).delete()
+        Mensagem_contato_selecionado.objects.filter(contatos=contato_selecionado).delete()
+        return JsonResponse({"sucesso": True})
+
+    return JsonResponse({"sucesso": False, "erro": "Método inválido"}, status=405)
 
 
 def notification(request, contato_selecionado_id):
     contato_selecionado = get_object_or_404(Contatos, id=contato_selecionado_id)
    
     if request.method == "POST":
-        novo_status = request.POST.get('notificacao')
-        print("VALOR RECEBIDO NO POST:", novo_status)
+        try:
+            body_data = json.loads(request.body)
+            novo_status = body_data.get('notification')
+        except json.JSONDecodeError:
+            novo_status = None
 
-        if novo_status == Status_Notification.ATIVADA:
-            contato_selecionado.notification = Status_Notification.ATIVADA
-        elif novo_status == Status_Notification.DESATIVADA:
-            contato_selecionado.notification = Status_Notification.DESATIVADA
+        print("VALOR RECEBIDO NO POST:", novo_status)
+        if novo_status == "ativada":
+            contato_selecionado.notification = "ativada"
+        elif novo_status == "desativada":
+            contato_selecionado.notification = "desativada"
+        else:
+            return JsonResponse({"sucesso": False, "erro": "Status inválido"}, status=400)
         
         contato_selecionado.save()
-        return redirect(carregar_mensagens_ajax)
+
+        return JsonResponse({"sucesso": True})
 
     context = {
         'contato_selecionado': contato_selecionado,

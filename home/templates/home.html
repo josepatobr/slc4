@@ -68,6 +68,19 @@
             }
 
             
+            function GetCookie(name){
+                    let cookieValue = null;
+                    if(document.cookie && document.cookie !== ""){
+                        const cookies = document.cookie.split(";");
+                        for (let i = 0; i < cookies.length; i++){
+                            const cookie = cookies[i].trim();
+                            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                            break;
+                    }}
+                }
+                return cookieValue;
+                }
        
 
             // ---------------- sistema de mensagem ----------------
@@ -129,6 +142,7 @@
                                 return cookieValue;
                             }    
 
+                            
                             fetch(`/slc4/enviar_mensagem/${contatoIdAtual}/`, {
                                 method: 'POST',
                                 headers: {
@@ -151,8 +165,7 @@
                             ChatBox.scrollTop = ChatBox.scrollHeight; 
                             GetMsgUser.value = "";
                         };
-                            
-
+                        
 
                         GetButton.onclick = (e) => {
                             e.preventDefault();
@@ -173,7 +186,39 @@
                             }
                         });
                     })
-                .catch(error => console.error("Erro ao carregar mensagens:", error));
+                    .catch(error => console.error("Erro ao carregar mensagens:", error));
+
+
+
+                    function salvarMsgContatoSelecionado(contatoId) {
+                        const elementoMsg = document.getElementById("mensagem_contato_selecionado");
+                        if (!elementoMsg || !contatoId) return;
+
+                        const textoMensagem = ("value" in elementoMsg ? elementoMsg.value : elementoMsg.textContent).trim();
+                            if (!textoMensagem) return;
+
+                        return fetch(`/slc4/msg_recebida/${contatoId}/`, {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json",
+                                "X-CSRFToken": GetCookie("csrftoken"),
+                            },
+                            body: JSON.stringify({
+                                mensagem: textoMensagem,
+                                recebida: true
+                            })
+                        })
+                            .then(response => response.json())
+                            .then(data => {
+                                if (!data.sucesso) {
+                                    console.error("Erro ao salvar mensagem:", data.erro);
+                                }
+                                return data;
+                            })
+                            .catch(error => {
+                                console.error("Erro:", error);
+                            });
+                        }
             }
             
 
@@ -186,59 +231,123 @@
                 console.log("ID recebido:", contatoId); 
                 let rota = "";
 
-                if (valorSelecionado === "notification") {
-                    rota = `/slc4/notification/${contatoId}/`;
-                } else if (valorSelecionado === "clear_msg") {
-                    rota = `/slc4/clear_msg/${contatoId}/`;
-                }
-
                 if (rota) {
                     fetch(rota)
                         .then(response => response.text())
                         .then(html => {
                             document.getElementById('container-modal').innerHTML = html;
-                        });
+                    });
                 }
 
+                if (valorSelecionado === "notification") {
+                    rota = `/slc4/notification/${contatoId}/`;
+                }
+                
+                if (rota) {
+                    fetch(rota)
+                        .then(response => response.text())
+                        .then(html => {
+                            const container = document.getElementById('container-modal');
+                            container.innerHTML = html;
+
+                            const formNotification = container.querySelector("#form-notification");
+                            if (!formNotification) return;
+
+                                formNotification.onsubmit = function(event) {
+                                    event.preventDefault();
+                                    const radioSelecionado = formNotification.querySelector('input[name="notificacao"]:checked');
+
+                                    if (!radioSelecionado) {
+                                        alert("Você precisa selecionar uma opção de notificação.");
+                                        return;
+                                    }
+
+                                    const status_atualizado = {
+                                        notification: radioSelecionado.value
+                                    };
+
+                                    fetch(`/slc4/notification/${contatoId}/`, {
+                                        method: "POST",
+                                        headers: {
+                                            'Content-Type': 'application/json',
+                                            'X-CSRFToken': GetCookie('csrftoken'),
+                                        },
+                                        body: JSON.stringify(status_atualizado),
+                                    })
+                                    .then(response => response.json())
+                                    .then(data => {
+                                        if (data.sucesso) {
+                                            alert("Status atualizado com sucesso");
+                                            window.location.href = "/slc4/home/";
+                                        } else {
+                                            alert("Erro ao atualizar status: " + (data.erro || "Tente novamente."));
+                                        }
+                                    })
+                                    .catch(error => {
+                                        console.error('Erro:', error);
+                                    });
+                            };
+                        });
+                    
+
+                }
+                else if (valorSelecionado === "clear_msg") {
+                        rota = `/slc4/clear_msg/${contatoId}/`;
+                    }
+
+                if (rota) {
+                    fetch(rota)
+                        .then(response => response.text())
+                        .then(html => {
+                            const container = document.getElementById('container-modal');
+                            container.innerHTML = html;
+
+                            const form_clear = container.querySelector("#form_clear_msg");
+                            if (!form_clear) return;
+
+                                form_clear.onsubmit = function(event) {
+                                    event.preventDefault();
+                                    const radioSelecionado = form_clear.querySelector('input[name="delete"]:checked');
+
+                                    if (!radioSelecionado) {
+                                        alert("Você precisa confirmar se quer mesmo apagar as conversas.");
+                                        return;
+                                    }
+
+                                    const delete_confirmado = {
+                                        delete_confirmado: radioSelecionado.value
+                                    };
+
+                                    fetch(`/slc4/clear_msg/${contatoId}/`, {
+                                        method: "POST",
+                                        headers: {
+                                            'Content-Type': 'application/json',
+                                            'X-CSRFToken': GetCookie('csrftoken'),
+                                        },
+                                        body: JSON.stringify(delete_confirmado),
+                                    })
+                                    .then(response => response.json())
+                                    .then(data => {
+                                        if (data.sucesso) {
+                                            alert("mensagem apagada");
+                                            window.location.href = "/slc4/home/";
+                                        } else {
+                                            alert("Erro ao apagar as mensagens: " + (data.erro || "Tente novamente."));
+                                        }
+                                    })
+                                    .catch(error => {
+                                        console.error('Erro:', error);
+                                    });
+                            };
+                        });
+                    
+                }
 
             }
-
-            document.addEventListener('submit', function(event){
-                contatoIdAtual = contatoId;
-
-                if (event.target && event.target.id === 'form-notification') {
-                    event.preventDefault();
-                }
-                const form = event.target;
-                const formData = new FormData(form);
                 
-                const url_atual = window.location.pathname;
-
-                fetch(window.location.href, {
-                    method: 'POST',
-                    body: formData,
-                    headers: {
-                        'X-Requested-With': 'XMLHttpRequest'
-                    }
-                })
-                .then(response => {
-                    if (response.ok) {
-                        console.log("Salvo com sucesso!");
-                        document.getElementById('container-modal-' + contatoId).innerHTML = ""; 
-                    } else {
-                        console.log("Erro ao salvar.");
-                    }
-                });
-            });
-            
-
-
             document.addEventListener("DOMContentLoaded", inicializarChat);
             
-
-                
         </script>
     </body>
-
     
 </html>

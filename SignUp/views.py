@@ -31,7 +31,7 @@ def sign_up(request):
                 email=email,
                 password=password_crip
             )
-            return JsonResponse({"sucesso": True})
+            return JsonResponse({"sucesso": True}, status=200)
 
         except Exception as e:
             return JsonResponse({'sucesso': False, 'erro': str(e)})

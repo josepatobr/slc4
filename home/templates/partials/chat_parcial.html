@@ -31,7 +31,7 @@
         {% for mensagem in mensagens %}
             {% if mensagem.message %}
                 {% if mensagem.contato_selecionado_id %}
-                    <p class="mensagem_contato_selecionado"> {{ mensagem.message }} </p>
+                    <p class="mensagem_contato_selecionado" id="mensagem_contato_selecionado"> {{ mensagem.message }} </p>
                 {% else %}
                     <p class="sua_mensagem"> {{ mensagem.message }}</p>
                 {% endif %} 

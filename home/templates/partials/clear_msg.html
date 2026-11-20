@@ -2,17 +2,17 @@
 
 
 <div class="clear">
-    <form method="POST" action="">{% csrf_token %}
+    <form method="POST" id="form_clear_msg">{% csrf_token %}
         
         <h1 style="font-size: 18px; text-align: center;">Deseja mesmo limpar a conversa?</h1>    
         
         <label>
-            <input type="radio" name="escolha" value="sim">
+            <input type="radio" name="delete" value="sim">
             Sim
         </label>        
             
         <label>
-            <input type="radio" name="escolha" value="nao">
+            <input type="radio" name="delete" value="nao">
             Não
         </label>
         

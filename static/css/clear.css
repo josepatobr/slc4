@@ -1,0 +1,27 @@
+.clear {
+    display: flex;            
+    flex-direction: column;    
+    justify-content: center;  
+    gap: 15px;               
+    
+    width: 220px;
+    height: 220px;
+    padding: 20px;     
+    
+    border: 1px solid rgb(0, 0, 0);  
+    box-sizing: border-box;    
+    flex-shrink: 0;   
+    background-color: #05070e;   
+    border-radius: 8px;  
+    position: absolute; 
+    
+
+    
+}
+.clear label {
+    display: flex;
+    align-items: center;
+    gap: 10px;                 
+    cursor: pointer;
+    font-size: 14px;
+}

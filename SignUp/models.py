@@ -49,3 +49,18 @@ class Mensagens(models.Model):
 
     def __str__(self):
         return f"Mensagem para {self.contatos.first_name} {self.contatos.last_name}"
+
+class Mensagem_contato_selecionado(models.Model):
+    contatos = models.ForeignKey(Contatos, on_delete=models.CASCADE)
+    message = models.TextField()
+    image = models.ImageField(upload_to='contatos/img', blank=True, null=True)
+    video = models.FileField(upload_to='contatos/video', blank=True, null=True)
+    data_envio = models.DateTimeField(auto_now_add=True, null=True)
+
+
+    class Meta:
+        verbose_name = "mensagem"
+        verbose_name_plural = "mensagens"
+
+    def __str__(self):
+        return f"Mensagem para {self.contatos.first_name} {self.contatos.last_name}"

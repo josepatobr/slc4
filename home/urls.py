@@ -9,5 +9,6 @@ urlpatterns = [
     path('enviar_mensagem/<int:contato_selecionado_id>/', views.enviar_mensagem, name='enviar_mensagem'),
     path('notification/<int:contato_selecionado_id>/', views.notification, name='notification'),
     path('clear_msg/<int:contato_selecionado_id>/', views.clear_msg, name='clear_msg'),
+    path('msg_recebida/<int:contato_selecionado_id>/', views.mensagem_recebida, name='mensagem_recebida'),
 
 ]
