@@ -3,6 +3,9 @@ import json
 from .models import SignUp
 from django.http import JsonResponse
 from django.contrib.auth.hashers import make_password
+from django.contrib.auth import authenticate
+
+
 
 def sign_up(request): 
     if request.user.is_authenticated:
@@ -35,3 +38,30 @@ def sign_up(request):
 
         except Exception as e:
             return JsonResponse({'sucesso': False, 'erro': str(e)})
+
+
+
+def login(request):
+    if request.user.is_authenticated:
+        return redirect("home")
+        
+    if request.method == 'GET':
+        return render(request, "login.html")
+
+    if request.method == "POST":
+        try:
+            data = json.loads(request.body)
+            email = data.get("email")
+            password = data.get("password")
+            print ("recebi todos os dados")
+
+            if not SignUp.objects.filter(email=email).exists():
+                return JsonResponse({'sucesso':False, 'erro':'este email não existe'})
+
+            user = authenticate(request, email=email, password=password)
+            if user is None:
+                return JsonResponse({'sucess': False, 'erro': 'dados inválidas'})
+            return JsonResponse({"sucess": True})
+        except Exception as e:
+                    return JsonResponse({'sucesso': False, 'erro': str(e)})
+        

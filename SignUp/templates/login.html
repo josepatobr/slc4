@@ -1,0 +1,94 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Login</title>
+        <link href="{% static 'css/login.css' %}" rel="stylesheet">
+    </head>
+    <body id="id_body" style="background-color: #05070e; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh;">
+        <h1 style="color: white; font-size: 4rem;">SLC4</h1>
+        <p style="color: white; font-size: 2rem;">Seja bem-vindo ao nosso site! faça o login para você ser redirecionado para a pagina principal</p>
+    
+        <div class="form_css">
+            <form  id="get_form" method="post"> {% csrf_token %}
+                <input type="email" id="email" name="email" class="inputs_css" placeholder="Email" required>
+                <input type="password" id="password" name="password" class="inputs_css" placeholder="Senha" required>
+                    <br>
+                <button type="submit" id="id_button">
+                    Logar
+                </button>
+                <a href="/slc4/sign_up/">Cadastrar</a>
+
+            </form>
+        </div>
+
+
+        <script>
+            let timer;
+
+                function GetCookie(name){
+                    let cookieValue = null;
+                    if(document.cookie && document.cookie !== ""){
+                        const cookies = document.cookie.split(";");
+                        for (let i = 0; i < cookies.length; i++){
+                            const cookie = cookies[i].trim();
+                            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                            break;
+                    }}
+                }
+                return cookieValue;
+                }
+
+                document.addEventListener("DOMContentLoaded", function(event){
+                    const GetForm = document.getElementById("get_form");
+                    const GetEmail = GetForm.querySelector("#email");
+                    const GetPassword = GetForm.querySelector("#password");
+                    const GetButton = GetForm.querySelector("#id_button");
+
+                GetForm.addEventListener("submit", function(event){
+                    event.preventDefault();
+            
+                    const everything_filled = GetEmail.value !== "" && GetPassword.value !== "";
+                        if (!everything_filled){
+                            alert("email e senha precisa ser preenchido");
+                            return;
+                        }
+
+                        
+                        const login_user = {
+                            email: email.value,
+                            password: password.value,
+                        };
+                    
+                            fetch("/slc4/login/", {
+                                method:"POST",
+                                headers:{ 
+                                    'Content-Type': 'application/json',
+                                    'X-CSRFToken': GetCookie('csrftoken'),
+                                },
+                                body: JSON.stringify(login_user),
+                            })
+                            .then(response=> response.json())
+                            .then(data => {
+                                if (data.sucesso) {
+                                    alert("Usuário logado com sucesso! por favor aguarde...");
+                                    timer = setTimeout(function() {
+                                        window.location.href = "/slc4/home/";
+                                    }, 2000);
+                                    button.disabled = true;
+
+                            } else {
+                                alert("Erro ao cadastrar: " + (data.erro || "Tente novamente."));
+                            }
+                        })
+                        .catch(error => {
+                            console.error('Erro:', error);
+                        });
+                        })
+
+                    });
+        </script>
+    </body>
+</html>

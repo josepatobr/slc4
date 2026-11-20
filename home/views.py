@@ -20,6 +20,11 @@ def home(request):
 
 @login_required(login_url="/slc4/sign_up/")
 def cadastrar_contato(request):
+    contatos = Contatos.objects.all()    
+    context = {
+        'contatos': contatos,
+    }
+
     if request.method == 'POST':
         try:
             first_name = request.POST.get('first_name')
@@ -39,7 +44,7 @@ def cadastrar_contato(request):
             print(f"Erro ao cadastrar contato: {e}")
     
 
-    return render(request, 'cadastrar_contato.html')
+    return render(request, 'cadastrar_contato.html', context)
 
 
 
@@ -141,6 +146,7 @@ def clear_msg(request, contato_selecionado_id):
         return JsonResponse({"sucesso": True})
 
     return JsonResponse({"sucesso": False, "erro": "Método inválido"}, status=405)
+
 
 
 def notification(request, contato_selecionado_id):
