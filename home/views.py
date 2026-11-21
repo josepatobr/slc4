@@ -17,7 +17,7 @@ def home(request):
     return render(request, 'home.html', context)
 
 
-
+aaa
 @login_required(login_url="/slc4/sign_up/")
 def cadastrar_contato(request):
     contatos = Contatos.objects.all()    
