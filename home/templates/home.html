@@ -1,6 +1,6 @@
 {% load static %}
 
-<!DOCTYPE json>
+<!DOCTYPE html>
 <html lang="en">
     <head>
         <meta charset="UTF-8">
@@ -95,9 +95,9 @@
             }
 
 
+
             function carregarMensagens(contatoId) {
                 contatoAtualId = contatoId;
-
 
                 fetch(`/slc4/carregar_mensagens/${contatoId}/`)
                     .then(response => response.text())
@@ -118,8 +118,9 @@
                             myWebSocket = new WebSocket("ws://localhost:4600");
 
                             myWebSocket.addEventListener("message", (serverMsg) => {
-                                ChatBox.innerHTML += '<div class="mensagem_contato_selecionado">' + serverMsg.data + '</div>';
-                                ChatBox.scrollTop = ChatBox.scrollHeight; 
+                                const textoRecebido = String(serverMsg.data ?? "");
+                                appendBolhaChat(ChatBox, "mensagem_contato_selecionado", textoRecebido);
+                                persistirMensagemRecebida(contatoId, textoRecebido);
                             });
             
                         
@@ -130,22 +131,12 @@
                             const texto = GetMsgUser.value.trim();
                             if (!texto) return;
 
-                            myWebSocket.send(texto);
 
-                            function GetCookie(name) {
-                                let cookieValue = null;
-                                if (document.cookie && document.cookie !== "") {
-                                    const cookies = document.cookie.split(";");
-                                    for (let i = 0; i < cookies.length; i++) {
-                                        const cookie = cookies[i].trim();
-                                        if (cookie.substring(0, name.length + 1) === (name + '=')) {
-                                            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-                                            break;
-                                        }
-                                    }
-                                }
-                                return cookieValue;
-                            }    
+                            if (myWebSocket && myWebSocket.readyState === WebSocket.OPEN) {
+                                myWebSocket.send(texto);
+                            } else {
+                                console.warn("WebSocket ainda não está aberto; mensagem salva apenas no histórico local.");
+                            }
 
                             
                             fetch(`/slc4/enviar_mensagem/${contatoIdAtual}/`, {
@@ -154,43 +145,64 @@
                                     'Content-Type': 'application/json',
                                     'X-CSRFToken': GetCookie('csrftoken') 
                                 },
-                                body: JSON.stringify({ mensagem: texto })
-                            })
-                            .then(response => response.json())
-                            .then(data => {
-                                if (data.sucesso) {
-                                    console.log("Mensagem salva no banco com sucesso!");
-                                } else {
-                                    console.error("Erro ao salvar no banco:", data.erro);
-                                }
-                            })
-                            .catch(error => console.error("Erro na requisição:", error));
+                                    body: JSON.stringify({ mensagem: texto }),
+                                })
+                                    .then((response) => response.json())
+                                    .then((data) => {
+                                        if (!data.sucesso) {
+                                            console.error("Erro ao salvar no banco:", data.erro);
+                                        }
+                                    })
+                                    .catch((error) => console.error("Erro na requisição:", error));
 
-                            ChatBox.innerHTML += '<div class="sua_mensagem">' + texto + '</div>'; 
-                            ChatBox.scrollTop = ChatBox.scrollHeight; 
-                            GetMsgUser.value = "";
-                        };
+                                appendBolhaChat(ChatBox, "sua_mensagem", texto);
+                                GetMsgUser.value = "";
+                            };
                         
 
-                        GetButton.onclick = (e) => {
-                            e.preventDefault();
-                            sendMessage();
-                        };
-
-                        GetMsgUser.onkeyup = (event) => {
-                            if (event.key === "Enter") {
-                                event.preventDefault();
+                            GetButton.onclick = (e) => {
+                                e.preventDefault();
                                 sendMessage();
-                            }
-                        };
+                            };
 
-                        window.addEventListener("keydown", (event) => {
-                            if (event.key === "Escape") {
-                                event.preventDefault();
-                                window.location.href = "/slc4/home/";
-                            }
-                        });
-                    })
+                            GetMsgUser.onkeyup = (event) => {
+                                if (event.key === "Enter") {
+                                    event.preventDefault();
+                                    sendMessage();
+                                }
+                            };
+
+                            window.addEventListener("keydown", (event) => {
+                                if (event.key === "Escape" && contatoAtualId !== null) {
+                                    event.preventDefault();
+                                    window.location.href = "/slc4/home/";
+                                }
+                            });
+
+                        function persistirMensagemRecebida(contatoId, textoMensagem){
+                            const limpo = (textoMensagem || "").trim();
+                            if (!limpo || !contatoId) return;
+                            return fetch(`/slc4/msg_recebida/${contatoId}/`, {
+                                method: "POST",
+                                headers: {
+                                    "Content-Type": "application/json",
+                                    "X-CSRFToken": GetCookie("csrftoken"),
+                                },
+                                body: JSON.stringify({
+                                    mensagem_contato_selecionado: limpo,
+                                    recebida: true,
+                                }),
+                            })
+                                .then((response) => response.json())
+                                .then((data) => {
+                                    if (!data.sucesso) {
+                                        console.error("Erro ao salvar mensagem recebida:", data.erro);
+                                    }
+                                    return data;
+                                })
+                                .catch((error) => console.error("Erro ao salvar mensagem recebida:", error));
+                        }_
+                        
                     .catch(error => console.error("Erro ao carregar mensagens:", error));
 
 
@@ -213,19 +225,19 @@
                                 recebida: true
                             })
                         })
-                            .then(response => response.json())
-                            .then(data => {
-                                if (!data.sucesso) {
-                                    console.error("Erro ao salvar mensagem:", data.erro);
-                                }
-                                return data;
-                            })
-                            .catch(error => {
-                                console.error("Erro:", error);
-                            });
-                        }
+                        .then(response => response.json())
+                        .then(data => {
+                            if (!data.sucesso) {
+                                console.error("Erro ao salvar mensagem:", data.erro);
+                            }
+                            return data;
+                        })
+                        .catch(error => {
+                            console.error("Erro:", error);
+                        });
+                    }
+                })
             }
-    
     
             function selecionar_opcao(contatoId, elementoSelect){
                 const valorSelecionado = elementoSelect.value; 
@@ -344,10 +356,7 @@
                     
                 }
 
-            }
-                
-            document.addEventListener("DOMContentLoaded", inicializarChat);
-            
+            }            
         </script>
     </body>
     

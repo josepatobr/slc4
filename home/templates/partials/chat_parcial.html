@@ -27,14 +27,14 @@
     </navbar>
 
     <div class="chat" id="chat">
-        {% for mensagem in mensagens %}
-            {% if mensagem.message %}
-                {% if mensagem.contato_selecionado_id %}
-                    <p class="mensagem_contato_selecionado" id="mensagem_contato_selecionado"> {{ mensagem.message }} </p>
+        {% for item in mensagens %}
+            {% if item.texto %}
+                {% if item.tipo == "recebida" %}
+                    <p class="mensagem_contato_selecionado">{{ item.texto }}</p>
                 {% else %}
-                    <p class="sua_mensagem"> {{ mensagem.message }}</p>
-                {% endif %} 
-            {% endif %}      
+                    <p class="sua_mensagem">{{ item.texto }}</p>
+                {% endif %}
+            {% endif %}
         {% endfor %}
     </div>
     

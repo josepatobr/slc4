@@ -58,8 +58,8 @@
 
                         
                         const login_user = {
-                            email: email.value,
-                            password: password.value,
+                            email: GetForm.value.trim(),
+                            password: GetPassword.value.trim(),
                         };
                     
                             fetch("/slc4/login/", {
@@ -77,7 +77,7 @@
                                     timer = setTimeout(function() {
                                         window.location.href = "/slc4/home/";
                                     }, 2000);
-                                    button.disabled = true;
+                                    GetButton.disabled = true;
 
                             } else {
                                 alert("Erro ao cadastrar: " + (data.erro || "Tente novamente."));

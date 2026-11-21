@@ -61,7 +61,7 @@ def login(request):
             user = authenticate(request, email=email, password=password)
             if user is None:
                 return JsonResponse({'sucess': False, 'erro': 'dados inválidas'})
-            return JsonResponse({"sucess": True})
+            return JsonResponse({"sucesso": True})
         except Exception as e:
                     return JsonResponse({'sucesso': False, 'erro': str(e)})
         

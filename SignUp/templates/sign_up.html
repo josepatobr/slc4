@@ -65,10 +65,10 @@
                         }
                         
                         const registered_User = {
-                            first_name: first_name.value.trim(),
-                            last_name: last_name.value.trim(),
-                            email: email.value.trim(),
-                            password: password.value,
+                            first_name: GetFirstName.value.trim(),
+                            last_name: GetLastName.value.trim(),
+                            email: GetEmail.value.trim(),
+                            password: GetPassword.value,
                         };
                     
                             fetch("/slc4/sign_up/", {
@@ -86,7 +86,7 @@
                                     timer = setTimeout(function() {
                                         window.location.href = "/slc4/home/";
                                     }, 2000);
-                                    button.disabled = true;
+                                    GetButton.disabled = true;
 
                             } else {
                                 alert("Erro ao cadastrar: " + (data.erro || "Tente novamente."));

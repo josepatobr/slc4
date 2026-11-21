@@ -17,7 +17,7 @@ def home(request):
     return render(request, 'home.html', context)
 
 
-aaa
+
 @login_required(login_url="/slc4/sign_up/")
 def cadastrar_contato(request):
     contatos = Contatos.objects.all()    
@@ -51,11 +51,23 @@ def cadastrar_contato(request):
 @login_required(login_url="/slc4/sign_up/")
 def carregar_mensagens_ajax(request, contato_id):
     contato_selecionado = get_object_or_404(Contatos, id=contato_id)
-    mensagens = Mensagens.objects.filter(contatos=contato_selecionado)
+    enviadas = Mensagens.objects.filter(contatos=contato_selecionado)
+    recebidas = Mensagem_contato_selecionado.objects.filter(contatos=contato_selecionado).order_by("data_envio", "id")
+
+
+    itens = []
+    for m in enviadas:
+        itens.append({"tipo": "enviada", "texto": m.message, "data": m.data_envio})
+
+    for m in recebidas:
+        itens.append({"tipo": "recebida", "texto": m.message, "data": m.data_envio})
+
+    itens.sort(key=lambda item: item["data"] or timezone.now())
+
 
     context = {
         'contato_selecionado': contato_selecionado,
-        'mensagens': mensagens,
+        'mensagens': itens,
     }
     return render(request, 'partials/chat_parcial.html', context)
 
@@ -103,13 +115,16 @@ def mensagem_recebida(request, contato_selecionado_id):
 
     if request.method != 'POST':
         return JsonResponse({'sucesso': False, 'erro': 'Método inválido'}, status=405)
-    contato_selecionado = get_object_or_404(Contatos, id=contato_selecionado_id)
 
     try:
         body_data = json.loads(request.body)
         print("--- JSON PAREADO COM SUCESSO:", body_data)
 
-        conteudo_mensagem_recebida = (body_data.get('mensagem_contato_selecionado') or '').strip()
+        conteudo_mensagem_recebida = (
+            body_data.get("mensagem_contato_selecionado")
+            or body_data.get("mensagem")
+            or ""
+        ).strip()        
         print(f"recebi a mensagem {conteudo_mensagem_recebida}")
 
         if not conteudo_mensagem_recebida:
