@@ -52,7 +52,7 @@ def cadastrar_contato(request):
 def carregar_mensagens_ajax(request, contato_id):
     contato_selecionado = get_object_or_404(Contatos, id=contato_id)
     mensagens = Mensagens.objects.filter(contatos=contato_selecionado)
-    
+
     context = {
         'contato_selecionado': contato_selecionado,
         'mensagens': mensagens,

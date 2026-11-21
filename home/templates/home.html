@@ -25,6 +25,11 @@
             </form>
             {% for contato in contatos %}
                 <div class="contatos" onclick="carregarMensagens('{{ contato.id }}')">
+                    {% if contato.image_perfil %}
+                        <img src="{{ contato.image_perfil.url }}" alt="Foto de perfil" class="logo">
+                        {% else %}
+                            <img src="{% static 'signup/img/default.jpg' %}" alt="Foto padrão" class="logo">
+                    {% endif %}
                     <p>{{ contato.first_name }} {{ contato.last_name }}</p>
                     
                     {% if not contato.first_name and not contato.last_name %}
@@ -35,7 +40,7 @@
                 <p>Você não tem nenhum contato.</p>
             {% endfor %}
             
-            <a style="color: white; text-decoration: underline;" href="{% url 'sign_up' %}">Sair</a>
+            <a style="color: white; text-decoration: underline; font-size: 50px; text-align: center; margin-top: 147%;" href="{% url 'sign_up' %}">Sair</a>
 
         </aside>
 
@@ -220,9 +225,8 @@
                             });
                         }
             }
-            
-
-            
+    
+    
             function selecionar_opcao(contatoId, elementoSelect){
                 const valorSelecionado = elementoSelect.value; 
                 console.log("ID recebido:", contatoId); 

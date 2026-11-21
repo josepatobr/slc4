@@ -3,8 +3,8 @@
 <div id="painel-chat" data-contato-id="{{ contato_selecionado.id }}">
     <navbar class="navbar">
         
-        {% if contato.image_perfil %}
-            <img src="{{ contato.image_perfil.url }}" alt="Foto de perfil" class="logo">
+        {% if contato_selecionado.image_perfil %}
+            <img src="{{ contato_selecionado.image_perfil.url }}" alt="Foto de perfil" class="logo">
         {% else %}
             <img src="{% static 'signup/img/default.jpg' %}" alt="Foto padrão" class="logo">
         {% endif %}
@@ -18,9 +18,8 @@
 
             
             <select class="select" id="select_id" onchange="selecionar_opcao('{{ contato_selecionado.id }}', this)">
-                <option value="" disabled selected></option>
-                <option value="clear_msg">Limpar mensagem</option>
-                <option value="notification">Notificação</option>
+                <option class="option" value="clear_msg">Limpar mensagem</option>
+                <option class="option" value="notification">Notificação</option>
             </select>
 
             <div id="container-modal" class="container-modal"></div>

@@ -26,7 +26,8 @@ class Contatos(models.Model):
     last_name = models.CharField(max_length=30, default='none')
     email = models.EmailField()
     notification = models.CharField(max_length=20, choices=Status_Notification, default=Status_Notification.ATIVADA)
-    
+    image_perfil = models.ImageField(upload_to='signup/img', default='signup/img/default.png', blank=True, null=True)
+
 
     class Meta:
         verbose_name = "contato"
