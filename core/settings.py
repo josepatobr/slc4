@@ -56,6 +56,13 @@ TEMPLATES = [
     },
 ]
 
+
+AUTHENTICATION_BACKENDS = [
+    "SignUp.backends.SignUpEmailBackend",
+    "django.contrib.auth.backends.ModelBackend",
+]
+
+
 WSGI_APPLICATION = 'core.wsgi.application'
 
 

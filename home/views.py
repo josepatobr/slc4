@@ -17,7 +17,6 @@ def home(request):
     return render(request, 'home.html', context)
 
 
-
 @login_required(login_url="/slc4/sign_up/")
 def cadastrar_contato(request):
     contatos = Contatos.objects.all()    
@@ -48,7 +47,6 @@ def cadastrar_contato(request):
 
 
 
-@login_required(login_url="/slc4/sign_up/")
 def carregar_mensagens_ajax(request, contato_id):
     contato_selecionado = get_object_or_404(Contatos, id=contato_id)
     enviadas = Mensagens.objects.filter(contatos=contato_selecionado)

@@ -3,8 +3,7 @@ import json
 from .models import SignUp
 from django.http import JsonResponse
 from django.contrib.auth.hashers import make_password
-from django.contrib.auth import authenticate
-
+from django.contrib.auth import authenticate, login as auth_login
 
 
 def sign_up(request): 
@@ -61,6 +60,8 @@ def login(request):
             user = authenticate(request, email=email, password=password)
             if user is None:
                 return JsonResponse({'sucess': False, 'erro': 'dados inválidas'})
+
+            auth_login(request, user)
             return JsonResponse({"sucesso": True})
         except Exception as e:
                     return JsonResponse({'sucesso': False, 'erro': str(e)})

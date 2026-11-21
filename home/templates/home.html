@@ -175,7 +175,11 @@
 
 
                             if (myWebSocket && myWebSocket.readyState === WebSocket.OPEN) {
-                                myWebSocket.send(texto);
+                                    myWebSocket.send(JSON.stringify({
+                                        contatoId: String(contatoIdAtual),
+                                        texto: texto,
+                                    })
+                                );
                             } else {
                                 console.warn("WebSocket ainda não está aberto; mensagem salva apenas no histórico local.");
                             }
