@@ -4,17 +4,32 @@
     <form method="POST" id="form-notification">
         {% csrf_token %}
 
-        <label>
-            <input type="radio" name="notificacao" value="ativada" {% if contato_selecionado.notification == "ativada" %}checked{% endif %}>
-            ativar notificação
-        </label>        
-            
-        <label>
-            <input type="radio" name="notificacao" value="desativada" {% if contato_selecionado.notification == "desativada" %}checked{% endif %}>
-            desativar notificação
+        <label class="opcao_notification">
+            <input
+                type="radio"
+                name="notificacao"
+                value="ativada"
+                class="notification_radio"
+                {% if contato_selecionado.notification == "ativada" %}checked{% endif %}
+            >
+            <span class="icon_notification_ativa" aria-hidden="true"></span>
+            <span>ativar notificação</span>
+        </label>   
+            <br>
+        <label class="opcao_notification">
+            <input 
+                type="radio" 
+                name="notificacao" 
+                value="desativada" 
+                class="notification_radio"
+                {% if contato_selecionado.notification == "desativada" %}checked{% endif %}
+            >
+            <span class="icon_notification_desativada" aria-hidden="true"></span>
+
+           <span> desativar notificação </span>
         </label>
-        
-        <button type="submit">Confirmar</button>
+            <br>
+        <button class="button" type="submit">Confirmar</button>
     </form>
 </div>
 

@@ -1,6 +1,5 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from SignUp.models import Contatos, Mensagens, Mensagem_contato_selecionado
-from datetime import datetime
 import json
 from django.http import JsonResponse
 from django.contrib.auth.decorators import login_required
@@ -15,6 +14,7 @@ def home(request):
         'contatos': contatos,
     }
     return render(request, 'home.html', context)
+
 
 
 @login_required(login_url="/slc4/sign_up/")
@@ -90,7 +90,7 @@ def enviar_mensagem(request, contato_selecionado_id):
                 mensagem = Mensagens(
                     contatos=contato_selecionado,
                     message=conteudo_mensagem,
-                    data_envio = datetime.now()                    
+                    data_envio = timezone.now()                  
                 )
                 mensagem.save()
                 print(f"a mensagem foi enviada com sucesso:{mensagem}")
@@ -154,10 +154,19 @@ def clear_msg(request, contato_selecionado_id):
         })
 
     if request.method == "POST":
-        Mensagens.objects.filter(contatos=contato_selecionado).delete()
-        Mensagem_contato_selecionado.objects.filter(contatos=contato_selecionado).delete()
-        return JsonResponse({"sucesso": True})
+        try:
+            body_data = json.loads(request.body)
+            confirmacao = body_data.get("delete_confirmado")
+            if confirmacao == "sim":
+                Mensagens.objects.filter(contatos=contato_selecionado).delete()
+                Mensagem_contato_selecionado.objects.filter(contatos=contato_selecionado).delete()
+                return JsonResponse({"sucesso": True, "apagado": True})
 
+            if confirmacao == "nao":
+                return JsonResponse({"sucesso": True, "apagado": False})
+            return JsonResponse({"sucesso": False, "erro": "Opção inválida"}, status=400)
+        except Exception as e:
+            return JsonResponse({"sucesso": False, "erro": str(e)}, status=400)
     return JsonResponse({"sucesso": False, "erro": "Método inválido"}, status=405)
 
 
