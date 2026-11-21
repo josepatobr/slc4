@@ -89,6 +89,48 @@
        
 
             // ---------------- sistema de mensagem ----------------
+            function appendBolhaChat(chatBox, classeCss, texto) {
+                const p = document.createElement("p");
+                p.className = classeCss;
+                p.textContent = texto;
+                chatBox.appendChild(p);
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }
+
+
+            function persistirMensagemRecebida(contatoId, textoMensagem) {
+                const limpo = (textoMensagem || "").trim();
+                if (!limpo || !contatoId) return;
+
+                return fetch(`/slc4/msg_recebida/${contatoId}/`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": GetCookie("csrftoken"),
+                    },
+                    body: JSON.stringify({
+                        mensagem_contato_selecionado: limpo,
+                        recebida: true,
+                    }),
+                })
+                    .then((response) => response.json())
+                    .then((data) => {
+                        if (!data.sucesso) {
+                            console.error("Erro ao salvar mensagem recebida:", data.erro);
+                        }
+                        return data;
+                    })
+                    .catch((error) => console.error("Erro ao salvar mensagem recebida:", error));
+            }
+
+            window.addEventListener("keydown", (event) => {
+                if (event.key === "Escape" && contatoAtualId !== null) {
+                    event.preventDefault();
+                    window.location.href = "/slc4/home/";
+                }
+            });
+
+
             function selecionarContato(contatoId) {
                 contatoIdAtual = contatoId; 
                 carregarMensagens(contatoId);
@@ -171,73 +213,9 @@
                                     sendMessage();
                                 }
                             };
-
-                            window.addEventListener("keydown", (event) => {
-                                if (event.key === "Escape" && contatoAtualId !== null) {
-                                    event.preventDefault();
-                                    window.location.href = "/slc4/home/";
-                                }
-                            });
-
-                        function persistirMensagemRecebida(contatoId, textoMensagem){
-                            const limpo = (textoMensagem || "").trim();
-                            if (!limpo || !contatoId) return;
-                            return fetch(`/slc4/msg_recebida/${contatoId}/`, {
-                                method: "POST",
-                                headers: {
-                                    "Content-Type": "application/json",
-                                    "X-CSRFToken": GetCookie("csrftoken"),
-                                },
-                                body: JSON.stringify({
-                                    mensagem_contato_selecionado: limpo,
-                                    recebida: true,
-                                }),
-                            })
-                                .then((response) => response.json())
-                                .then((data) => {
-                                    if (!data.sucesso) {
-                                        console.error("Erro ao salvar mensagem recebida:", data.erro);
-                                    }
-                                    return data;
-                                })
-                                .catch((error) => console.error("Erro ao salvar mensagem recebida:", error));
-                        }_
-                        
-                    .catch(error => console.error("Erro ao carregar mensagens:", error));
-
-
-
-                    function salvarMsgContatoSelecionado(contatoId) {
-                        const elementoMsg = document.getElementById("mensagem_contato_selecionado");
-                        if (!elementoMsg || !contatoId) return;
-
-                        const textoMensagem = ("value" in elementoMsg ? elementoMsg.value : elementoMsg.textContent).trim();
-                            if (!textoMensagem) return;
-
-                        return fetch(`/slc4/msg_recebida/${contatoId}/`, {
-                            method: "POST",
-                            headers: {
-                                "Content-Type": "application/json",
-                                "X-CSRFToken": GetCookie("csrftoken"),
-                            },
-                            body: JSON.stringify({
-                                mensagem: textoMensagem,
-                                recebida: true
-                            })
                         })
-                        .then(response => response.json())
-                        .then(data => {
-                            if (!data.sucesso) {
-                                console.error("Erro ao salvar mensagem:", data.erro);
-                            }
-                            return data;
-                        })
-                        .catch(error => {
-                            console.error("Erro:", error);
-                        });
+                        .catch(error => console.error("Erro ao carregar mensagens:", error));
                     }
-                })
-            }
     
             function selecionar_opcao(contatoId, elementoSelect){
                 const valorSelecionado = elementoSelect.value; 
