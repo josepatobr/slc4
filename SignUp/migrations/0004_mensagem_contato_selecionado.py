@@ -5,25 +5,44 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('SignUp', '0003_contatos_notification'),
+        ("SignUp", "0003_contatos_notification"),
     ]
 
     operations = [
         migrations.CreateModel(
-            name='Mensagem_contato_selecionado',
+            name="Mensagem_contato_selecionado",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('message', models.TextField()),
-                ('image', models.ImageField(blank=True, null=True, upload_to='contatos/img')),
-                ('video', models.FileField(blank=True, null=True, upload_to='contatos/video')),
-                ('data_envio', models.DateTimeField(auto_now_add=True, null=True)),
-                ('contatos', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='SignUp.contatos')),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("message", models.TextField()),
+                (
+                    "image",
+                    models.ImageField(blank=True, null=True, upload_to="contatos/img"),
+                ),
+                (
+                    "video",
+                    models.FileField(blank=True, null=True, upload_to="contatos/video"),
+                ),
+                ("data_envio", models.DateTimeField(auto_now_add=True, null=True)),
+                (
+                    "contatos",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        to="SignUp.contatos",
+                    ),
+                ),
             ],
             options={
-                'verbose_name': 'mensagem',
-                'verbose_name_plural': 'mensagens',
+                "verbose_name": "mensagem",
+                "verbose_name_plural": "mensagens",
             },
         ),
     ]

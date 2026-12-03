@@ -7,5 +7,6 @@ requires-python = ">=3.13"
 dependencies = [
     "django>=6.1.2",
     "pillow>=13.0.0",
+    "ruff>=0.17.6",
     "websockets>=17.4",
 ]

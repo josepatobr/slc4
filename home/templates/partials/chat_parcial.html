@@ -1,7 +1,7 @@
 {% load static %}
 
 <div id="painel-chat" data-contato-id="{{ contato_selecionado.id }}">
-    <navbar class="navbar">
+    <nav class="navbar">
         
         {% if contato_selecionado.image_perfil %}
             <img src="{{ contato_selecionado.image_perfil.url }}" alt="Foto de perfil" class="logo">
@@ -24,15 +24,29 @@
 
             <div id="container-modal" class="container-modal"></div>
 
-    </navbar>
+    </nav>
 
     <div class="chat" id="chat">
         {% for item in mensagens %}
             {% if item.texto %}
                 {% if item.tipo == "recebida" %}
-                    <p class="mensagem_contato_selecionado">{{ item.texto }}</p>
+                    {% if item.imagem_url %}
+                        <div class="msg_do_contato_com_img">
+                            <img src="{{ item.imagem_url }}" alt="Foto padrão" class="img_enviada">
+                            <p class="mensagem_contato_selecionado_com">{{ item.texto }}</p>
+                        </div>
+                    {% else %}
+                        <p class="mensagem_contato_selecionado">{{ item.texto }}</p>
+                    {% endif %}
                 {% else %}
-                    <p class="sua_mensagem">{{ item.texto }}</p>
+                    {% if item.imagem_url %}
+                        <div class="msg_sua_com_img">
+                            <img src="{{ item.imagem_url }}" alt="Foto padrão" class="img_enviada">
+                            <p class="msg_com_img">{{ item.texto }}</p>
+                        </div>
+                    {% else %}
+                        <p class="sua_mensagem">{{ item.texto }}</p>
+                    {% endif %}
                 {% endif %}
             {% endif %}
         {% endfor %}
@@ -43,11 +57,12 @@
         <div class="div_input">
             <div class="input-wrapper">
                 <input type="text" class="input" id="msg_user" placeholder="Digite sua mensagem...">
+                <input type="file" class="input" id="img_user">
+
                 <button id="btn_enviar" class="btn_enviar">↵</button>
             </div>
         </div>
     </form>
 
 </div>
-
 

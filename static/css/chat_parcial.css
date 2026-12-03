@@ -100,6 +100,47 @@
     word-break: break-word;
 }
 
+.img_enviada{
+    max-width: 100%;
+    max-height: 360px;
+    width: auto;
+    height: auto;
+    object-fit: cover;
+    border-radius: 0.75rem;
+}
+
+.msg_sua_com_img {
+    border: 1px solid white;
+    max-width: 420px;
+    font-size: 20px;
+    padding: 12px;
+    border-radius: 1rem;
+    align-self: flex-end;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    word-break: break-word;
+}
+
+.msg_do_contato_com_img {
+    border: 1px solid rgb(4, 208, 4);
+    max-width: 420px;
+    font-size: 20px;
+    padding: 12px;
+    border-radius: 1rem;
+    align-self: flex-start;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    word-break: break-word;
+}
+
+.msg_com_img,
+.mensagem_contato_selecionado_com {
+    border: none;
+    margin: 0;
+    text-align: center;
+}
 
 .div_input {
     border-top: 1px solid white;

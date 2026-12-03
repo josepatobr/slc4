@@ -4,15 +4,19 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('SignUp', '0004_mensagem_contato_selecionado'),
+        ("SignUp", "0004_mensagem_contato_selecionado"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='contatos',
-            name='image_perfil',
-            field=models.ImageField(blank=True, default='signup/img/default.png', null=True, upload_to='signup/img'),
+            model_name="contatos",
+            name="image_perfil",
+            field=models.ImageField(
+                blank=True,
+                default="signup/img/default.png",
+                null=True,
+                upload_to="signup/img",
+            ),
         ),
     ]

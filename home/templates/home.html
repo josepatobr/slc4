@@ -64,6 +64,8 @@
             const userId = document.body.dataset.userId;
             var myWebSocket = null;
             let contatoAtualId = null;
+            let Imagem_salva = null;
+
 
             const cadastrarContatoButton = document.getElementById('cadastrar_contato');
             if (cadastrarContatoButton) {
@@ -110,6 +112,7 @@
                     },
                     body: JSON.stringify({
                         mensagem_contato_selecionado: limpo,
+                        imagem: imagemRecebida,
                         recebida: true,
                     }),
                 })
@@ -140,7 +143,7 @@
 
             function carregarMensagens(contatoId) {
                 contatoAtualId = contatoId;
-
+                
                 fetch(`/slc4/carregar_mensagens/${contatoId}/`)
                     .then(response => response.text())
                     .then(htmlDasMensagens => {
@@ -150,8 +153,17 @@
                         const GetMsgUser = document.getElementById("msg_user");
                         const GetButton = document.getElementById("btn_enviar");
                         const ChatBox = document.getElementById("chat"); 
+                        const GetImagem = document.getElementById("img_user")
 
-                            if (!GetMsgUser || !GetButton || !ChatBox) return;
+                            if (!GetMsgUser || !GetButton || !ChatBox || !GetImagem) return;
+
+                            GetImagem.addEventListener("change", ()=> {
+                                Imagem_salva = GetImagem.files[0] || null;
+                            })
+                            
+                            if (!Imagem_salva){
+                                Imagem_salva = null
+                            }
 
                             if (myWebSocket !== null) {
                                 myWebSocket.close();
@@ -165,11 +177,12 @@
                                 try {
                                     const dados = JSON.parse(raw);
 
-                                    if (dados && dados.contatoId !== undefined && dados.texto !== undefined) {
+                                    if (dados && dados.contatoId !== undefined && (dados.texto !== undefined && dados.imagem !== undefined)) {
                                         if (String(dados.contatoId) !== String(contatoAtualId)) {
                                             return;
                                         }
                                         const textoRecebido = String(dados.texto);
+                                        const imagemRecebida = dados.imagem || null;
                                             appendBolhaChat(ChatBox, "mensagem_contato_selecionado", textoRecebido);
                                             persistirMensagemRecebida(contatoAtualId, textoRecebido);
                                         return;
@@ -184,30 +197,56 @@
                         
                         const sendMessage = () => {
                             contatoIdAtual = contatoId;
-
+                            
+                            const arquivoImagem = Imagem_salva
                             const texto = GetMsgUser.value.trim();
-                            if (!texto) return;
-
+                            
+                            if (!texto && !arquivoImagem) return;
 
                             if (myWebSocket && myWebSocket.readyState === WebSocket.OPEN) {
+                                if (Imagem_salva){
+                                    const reader = new FileReader();
+
+                                        reader.onload = () => {
+                                            myWebSocket.send(JSON.stringify({
+                                            contatoId: String(contatoIdAtual),
+                                            imagem: reader.result,
+                                            texto: texto
+                                        }));
+
+                                    };
+
+                                    reader.readAsDataURL(Imagem_salva);
+                                  
+                                }
+                                else{
                                     myWebSocket.send(JSON.stringify({
                                         contatoId: String(contatoIdAtual),
                                         texto: texto,
                                     })
-                                );
+                                
+                                )};
+
                             } else {
                                 console.warn("WebSocket ainda não está aberto; mensagem salva apenas no histórico local.");
                             }
 
-                            
-                            fetch(`/slc4/enviar_mensagem/${contatoIdAtual}/`, {
-                                method: 'POST',
-                                headers: {
-                                    'Content-Type': 'application/json',
-                                    'X-CSRFToken': GetCookie('csrftoken') 
-                                },
-                                    body: JSON.stringify({ mensagem: texto }),
-                                })
+
+                            if (Imagem_salva){
+                                const reader = new FileReader();
+
+                                reader.onload = () => {
+                                    fetch(`/slc4/enviar_mensagem/${contatoIdAtual}/`, {
+                                        method: 'POST',
+                                        headers: {
+                                            'Content-Type': 'application/json',
+                                            'X-CSRFToken': GetCookie('csrftoken')
+                                        },
+                                        body: JSON.stringify({
+                                            mensagem: texto,
+                                            imagem: reader.result
+                                        })
+                                    })
                                     .then((response) => response.json())
                                     .then((data) => {
                                         if (!data.sucesso) {
@@ -216,29 +255,53 @@
                                     })
                                     .catch((error) => console.error("Erro na requisição:", error));
 
-                                appendBolhaChat(ChatBox, "sua_mensagem", texto);
-                                GetMsgUser.value = "";
-                            };
+                                    Imagem_salva = null;
+                                };
+                                reader.readAsDataURL(Imagem_salva);
+                            }
+                            else {
+                                fetch(`/slc4/enviar_mensagem/${contatoIdAtual}/`, {
+                                    method: 'POST',
+                                    headers: {
+                                        'Content-Type': 'application/json',
+                                        'X-CSRFToken': GetCookie('csrftoken')
+                                    },
+                                    body: JSON.stringify({
+                                        mensagem: texto,
+                                        imagem: null
+                                    })
+                                })
+                                .then((response) => response.json())
+                                .then((data) => {
+                                    if (!data.sucesso) {
+                                        console.error("Erro ao salvar no banco:", data.erro);
+                                    }
+                                })
+                                .catch((error) => console.error("Erro na requisição:", error));
+                            }
+                            appendBolhaChat(ChatBox, "sua_mensagem", texto);
+                            GetMsgUser.value = "";
+                            GetImagem.value = "";
+                            Imagem_salva = null
+                        };
                         
+                        GetButton.onclick = (e) => {
+                            e.preventDefault();
+                            sendMessage();
+                        };
 
-                            GetButton.onclick = (e) => {
-                                e.preventDefault();
+                        GetMsgUser.onkeyup = (event) => {
+                            if (event.key === "Enter") {
+                                event.preventDefault();
                                 sendMessage();
-                            };
-
-                            GetMsgUser.onkeyup = (event) => {
-                                if (event.key === "Enter") {
-                                    event.preventDefault();
-                                    sendMessage();
-                                }
-                            };
-                        })
-                        .catch(error => console.error("Erro ao carregar mensagens:", error));
-                    }
+                            }
+                        };
+                    })
+                .catch(error => console.error("Erro ao carregar mensagens:", error));
+            }
     
             function selecionar_opcao(contatoId, elementoSelect){
                 const valorSelecionado = elementoSelect.value; 
-                console.log("ID recebido:", contatoId); 
                 let rota_notification = "";
                 let rota_clear = "";
 
@@ -255,6 +318,7 @@
                             container.innerHTML = html;
 
                             const formNotification = container.querySelector("#form-notification");
+                            
                             if (!formNotification) return;
 
                                 formNotification.onsubmit = function(event) {
@@ -290,14 +354,12 @@
                                     .catch(error => {
                                         console.error('Erro:', error);
                                     });
-                            };
-                        });
-                    
-
+                                };
+                        });   
                 }
                 else if (valorSelecionado === "clear_msg") {
-                        rota_clear = `/slc4/clear_msg/${contatoId}/`;
-                    }
+                    rota_clear = `/slc4/clear_msg/${contatoId}/`;
+                }
 
                 if (rota_clear) {
                     fetch(rota_clear)
@@ -349,13 +411,10 @@
                                     .catch(error => {
                                         console.error('Erro:', error);
                                     });
-                            };
+                                };
                         });
-                    
                 }
-
             }            
         </script>
     </body>
-    
 </html>

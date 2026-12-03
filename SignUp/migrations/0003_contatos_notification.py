@@ -4,15 +4,18 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('SignUp', '0002_alter_signup_first_name_alter_signup_last_name'),
+        ("SignUp", "0002_alter_signup_first_name_alter_signup_last_name"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='contatos',
-            name='notification',
-            field=models.CharField(choices=[('ativada', 'Ativada'), ('desativada', 'Desativada')], default='ativada', max_length=20),
+            model_name="contatos",
+            name="notification",
+            field=models.CharField(
+                choices=[("ativada", "Ativada"), ("desativada", "Desativada")],
+                default="ativada",
+                max_length=20,
+            ),
         ),
     ]

@@ -1,5 +1,7 @@
 from django.contrib.auth.hashers import check_password
+
 from .models import SignUp
+
 
 class SignUpEmailBackend:
     def authenticate(self, request, email=None, password=None, **kwargs):

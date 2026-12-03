@@ -5,54 +5,96 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     initial = True
 
-    dependencies = [
-    ]
+    dependencies = []
 
     operations = [
         migrations.CreateModel(
-            name='Contatos',
+            name="Contatos",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('first_name', models.CharField(default='email', max_length=30)),
-                ('last_name', models.CharField(default='none', max_length=30)),
-                ('email', models.EmailField(max_length=254)),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("first_name", models.CharField(default="email", max_length=30)),
+                ("last_name", models.CharField(default="none", max_length=30)),
+                ("email", models.EmailField(max_length=254)),
             ],
             options={
-                'verbose_name': 'contato',
-                'verbose_name_plural': 'contatos',
+                "verbose_name": "contato",
+                "verbose_name_plural": "contatos",
             },
         ),
         migrations.CreateModel(
-            name='SignUp',
+            name="SignUp",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('first_name', models.CharField(max_length=30)),
-                ('last_name', models.CharField(max_length=30)),
-                ('email', models.EmailField(max_length=254, unique=True)),
-                ('password', models.CharField(max_length=128)),
-                ('image_perfil', models.ImageField(blank=True, default='signup/img/default.png', null=True, upload_to='signup/img')),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("first_name", models.CharField(max_length=30)),
+                ("last_name", models.CharField(max_length=30)),
+                ("email", models.EmailField(max_length=254, unique=True)),
+                ("password", models.CharField(max_length=128)),
+                (
+                    "image_perfil",
+                    models.ImageField(
+                        blank=True,
+                        default="signup/img/default.png",
+                        null=True,
+                        upload_to="signup/img",
+                    ),
+                ),
             ],
             options={
-                'verbose_name': 'usuario',
-                'verbose_name_plural': 'usuarios',
+                "verbose_name": "usuario",
+                "verbose_name_plural": "usuarios",
             },
         ),
         migrations.CreateModel(
-            name='Mensagens',
+            name="Mensagens",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('message', models.TextField()),
-                ('image', models.ImageField(blank=True, null=True, upload_to='contatos/img')),
-                ('video', models.FileField(blank=True, null=True, upload_to='contatos/video')),
-                ('data_envio', models.DateTimeField(auto_now_add=True, null=True)),
-                ('contatos', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='SignUp.contatos')),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("message", models.TextField()),
+                (
+                    "image",
+                    models.ImageField(blank=True, null=True, upload_to="contatos/img"),
+                ),
+                (
+                    "video",
+                    models.FileField(blank=True, null=True, upload_to="contatos/video"),
+                ),
+                ("data_envio", models.DateTimeField(auto_now_add=True, null=True)),
+                (
+                    "contatos",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        to="SignUp.contatos",
+                    ),
+                ),
             ],
             options={
-                'verbose_name': 'mensagem',
-                'verbose_name_plural': 'mensagens',
+                "verbose_name": "mensagem",
+                "verbose_name_plural": "mensagens",
             },
         ),
     ]

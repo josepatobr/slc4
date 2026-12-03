@@ -4,20 +4,19 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('SignUp', '0001_initial'),
+        ("SignUp", "0001_initial"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='signup',
-            name='first_name',
+            model_name="signup",
+            name="first_name",
             field=models.CharField(blank=True, max_length=30, null=True),
         ),
         migrations.AlterField(
-            model_name='signup',
-            name='last_name',
+            model_name="signup",
+            name="last_name",
             field=models.CharField(blank=True, max_length=30, null=True),
         ),
     ]

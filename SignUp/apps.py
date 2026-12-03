@@ -2,4 +2,4 @@ from django.apps import AppConfig
 
 
 class SignupConfig(AppConfig):
-    name = 'SignUp'
+    name = "SignUp"
