@@ -28,12 +28,12 @@
 
     <div class="chat" id="chat">
         {% for item in mensagens %}
-            {% if item.texto %}
+            {% if item.texto or item.imagem_url %}
                 {% if item.tipo == "recebida" %}
                     {% if item.imagem_url %}
                         <div class="msg_do_contato_com_img">
                             <img src="{{ item.imagem_url }}" alt="Foto padrão" class="img_enviada">
-                            <p class="mensagem_contato_selecionado_com">{{ item.texto }}</p>
+                            <p class="msg_com_img">{{ item.texto }}</p>
                         </div>
                     {% else %}
                         <p class="mensagem_contato_selecionado">{{ item.texto }}</p>
@@ -52,14 +52,16 @@
         {% endfor %}
     </div>
     
-    
+
     <form method="post" id="form_mensage" data-contato-id="{{ contato_selecionado.id }}">{% csrf_token %}
         <div class="div_input">
             <div class="input-wrapper">
-                <input type="text" class="input" id="msg_user" placeholder="Digite sua mensagem...">
-                <input type="file" class="input" id="img_user">
-
-                <button id="btn_enviar" class="btn_enviar">↵</button>
+                <div class="div_input2">
+                    <input type="text" class="input" id="msg_user" placeholder="Digite sua mensagem...">
+                
+                    <input type="file" id="img_user" accept="image/*">
+                    <button id="btn_enviar" class="btn_enviar">↵</button>
+                </div>
             </div>
         </div>
     </form>

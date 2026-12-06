@@ -106,16 +106,19 @@ def enviar_mensagem(request, contato_selecionado_id):
 
         else:
             body_data = json.loads(request.body)
+            
             conteudo_mensagem = (body_data.get("mensagem") or "").strip()
             raw_imagem = body_data.get("imagem")
+
+        if raw_imagem:
+            imagem_arquivo = _decodificar_imagem_base64(raw_imagem)
 
         if not conteudo_mensagem and not imagem_arquivo:
             return JsonResponse(
                 {"sucesso": False, "erro": "Mensagem vazia"}, status=400
             )
 
-        if raw_imagem:
-            imagem_arquivo = _decodificar_imagem_base64(raw_imagem)
+
 
         if imagem_arquivo:
             mensagem_com_img = Mensagens(

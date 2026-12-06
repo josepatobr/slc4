@@ -1,6 +1,7 @@
 import json
 
-from django.contrib.auth import authenticate, login as auth_login
+from django.contrib.auth import authenticate
+from django.contrib.auth import login as auth_login
 from django.contrib.auth.hashers import make_password
 from django.http import JsonResponse
 from django.shortcuts import redirect, render
